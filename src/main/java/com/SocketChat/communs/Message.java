@@ -10,7 +10,7 @@ import lombok.Getter;
 public class Message implements Serializable {
 
     public enum DataType {
-        SUCCESS, MESSAGE, REASON, FILE_NAME, FILE_DATA
+        SUCCESS, MESSAGE, TO_ID, REASON, FILE_NAME, FILE_DATA
     }
 
     private final String senderId;

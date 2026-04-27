@@ -5,11 +5,22 @@ function ChatController(reference) {
   const chat = reference.querySelector(".chat");
   const chatInput = reference.querySelector(".js-chat-input");
   const submitButton = reference.querySelector(".js-message-submit");
+  const webSocket = buildWebSocket();
 
   function init() {
     bindChatInput();
     bindSubmitButton();
   };
+
+  function buildWebSocket(params) {
+    const webSocket = new WebSocket('ws://localhost:8080');
+    webSocket.onopen = () => console.log('Conectado!');
+    webSocket.onmessage = (event) => addOtherMessage(event.data);
+    webSocket.onclose = () => console.log('Desconectado.');
+    webSocket.onerror = (err) => console.error('Erro:', err);
+
+    return webSocket;
+  }
 
   function bindChatInput() {
     chatInput.addEventListener("keydown", (event) => {
@@ -26,9 +37,11 @@ function ChatController(reference) {
   function submitMessage() {
     if (!chatInput.innerText) return;
 
-    addOwnerMessage(chatInput.innerText.trim());
-
+    const message = chatInput.innerText.trim()
+    addOwnerMessage(message);
     chatInput.innerText = "";
+
+    webSocket.send(message);
   };
 
   function createDiv(className) {

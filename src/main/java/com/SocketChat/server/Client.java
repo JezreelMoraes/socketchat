@@ -14,7 +14,7 @@ import com.SocketChat.communs.Message;
 import lombok.Getter;
 
 @Getter
-public class Client extends Loggable implements java.io.Closeable {
+public class Client implements Loggable, java.io.Closeable {
 
     private final Socket socket;
     private final ObjectOutputStream out;

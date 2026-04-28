@@ -1,23 +1,26 @@
 package com.SocketChat.communs;
 
-import java.io.Serializable;
 import java.util.HashMap;
 import java.util.Map;
 
 import lombok.Getter;
 
 @Getter
-public class Message implements Serializable {
+public class SocketEvent {
 
-    public enum DataType {
-        SUCCESS, MESSAGE, TO_ID, REASON, FILE_NAME, FILE_DATA
+    public enum EventType {
+        CLIENT_IN, CLIENT_OUT, MESSAGE, FILE
     }
 
-    private final String senderId;
+    public enum DataType {
+        FROM, TO, CONTENT
+    }
+
+    private final EventType type;
     private final Map<DataType, Object> data;
 
-    public Message(String senderId) {
-        this.senderId = senderId;
+    public SocketEvent(EventType eventType) {
+        this.type = eventType;
         this.data = new HashMap<>();
     }
 

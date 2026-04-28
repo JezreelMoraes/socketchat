@@ -1,3 +1,6 @@
+import { EventType } from "./EventType.js";
+import { DataType } from "./DataType.js";
+
 function ChatController(reference) {
 
   const _this = this
@@ -30,7 +33,7 @@ function ChatController(reference) {
     })
   };
 
-  function bindSubmitButton(params) {
+  function bindSubmitButton() {
     submitButton.addEventListener("click", submitMessage)
   };
 
@@ -41,12 +44,12 @@ function ChatController(reference) {
     addOwnerMessage(message);
     chatInput.innerText = "";
 
-    webSocket.send(message);
+    sendWebSocketMessage(message);
   };
 
   function createDiv(className) {
     const element = document.createElement('div');
-    element.className = `${className}`;
+    element.className = `${ className }`;
     return element;
   }
 
@@ -63,7 +66,12 @@ function ChatController(reference) {
   }
 
   function addOtherMessage(message) {
-    addMessage(createOtherContainer(), message);
+    const socketEvent = JSON.parse(message);
+    console.log(socketEvent);
+
+    if (socketEvent.type === EventType.MESSAGE) {
+      addMessage(createOtherContainer(), socketEvent.data[DataType.CONTENT]);
+    }
   }
 
   function addMessage(ownerContainer, message) {
@@ -73,6 +81,15 @@ function ChatController(reference) {
 
     ownerContainer.appendChild(messageContainer)
     chat.appendChild(ownerContainer);
+  }
+
+  function sendWebSocketMessage(message) {
+    const socketEvent = {
+      type: EventType.MESSAGE,
+      data: { [DataType.CONTENT]: message }
+    };
+
+    webSocket.send(JSON.stringify(socketEvent))
   }
 
   init();

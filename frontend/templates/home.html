@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+        <title>SocketChat</title>
+    </head>
+    <body>
+        <main class="home">
+            <span class="home__logo">SocketChat</span>
+            <h1 class="home__title">Bem-vindo</h1>
+            <p class="home__sub">Digite seu nome para entrar no chat</p>
+            <div class="home__form">
+                <input class="home__input js-name-input" type="text" placeholder="Seu nome..." maxlength="32" />
+                <button class="home__btn js-enter-btn">Entrar</button>
+            </div>
+        </main>
+        <script type="module" src="{{ url_for('static', filename='js/HomeController.js') }}"></script>
+    </body>
+</html>

@@ -1,102 +1,109 @@
-import { EventType } from "./EventType.js";
-import { DataType } from "./DataType.js";
+import { webSocketController } from './WebSocketController.js';
+import { SocketEventType } from './SocketEventType.js';
+import { SocketEventDataType } from "./SocketEventDataType.js";
 
-function ChatController(reference) {
+class ChatController {
 
-  const _this = this
+  #messages;
+  #chatInput;
+  #submitButton;
+  #dropZone;
+  #dropOverlay;
 
-  const chat = reference.querySelector(".chat");
-  const chatInput = reference.querySelector(".js-chat-input");
-  const submitButton = reference.querySelector(".js-message-submit");
-  const webSocket = buildWebSocket();
+  constructor(reference) {
+    this.#messages = reference.querySelector('.js-messages');
+    this.#chatInput = reference.querySelector('.js-chat-input');
+    this.#submitButton = reference.querySelector('.js-message-submit');
+    this.#dropZone = reference.querySelector('.js-drop-zone');
+    this.#dropOverlay = reference.querySelector('.js-drop-overlay');
 
-  function init() {
-    bindChatInput();
-    bindSubmitButton();
-  };
-
-  function buildWebSocket(params) {
-    const webSocket = new WebSocket('ws://localhost:8080');
-    webSocket.onopen = () => console.log('Conectado!');
-    webSocket.onmessage = (event) => addOtherMessage(event.data);
-    webSocket.onclose = () => console.log('Desconectado.');
-    webSocket.onerror = (err) => console.error('Erro:', err);
-
-    return webSocket;
+    this.#init();
   }
 
-  function bindChatInput() {
-    chatInput.addEventListener("keydown", (event) => {
+  #init() {
+    this.#bindChatInput();
+    this.#bindSubmitButton();
+    this.#bindDragAndDrop();
+
+    webSocketController.subscribe(SocketEventType.MESSAGE, (data) => {
+      this.#addReceivedMessage(data[SocketEventDataType.CONTENT]);
+    });
+  }
+
+  #bindChatInput() {
+    this.#chatInput.addEventListener('keydown', (event) => {
       if (event.ctrlKey && event.key === 'Enter') {
-        submitMessage();
+        this.#submitMessage();
       }
-    })
-  };
+    });
 
-  function bindSubmitButton() {
-    submitButton.addEventListener("click", submitMessage)
-  };
-
-  function submitMessage() {
-    if (!chatInput.innerText) return;
-
-    const message = chatInput.innerText.trim()
-    addOwnerMessage(message);
-    chatInput.innerText = "";
-
-    sendWebSocketMessage(message);
-  };
-
-  function createDiv(className) {
-    const element = document.createElement('div');
-    element.className = `${ className }`;
-    return element;
+    this.#chatInput.addEventListener('input', () => {
+      this.#chatInput.style.height = 'auto';
+      this.#chatInput.style.height = this.#chatInput.scrollHeight + 'px';
+    });
   }
 
-  function createOwnerContainer() {
-    return createDiv("owner");
+  #bindSubmitButton() {
+    this.#submitButton.addEventListener('click', () => this.#submitMessage());
   }
 
-  function createOtherContainer() {
-    return createDiv("other");
+  #bindDragAndDrop() {
+    this.#dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      this.#dropOverlay.classList.add('active');
+    });
+
+    this.#dropZone.addEventListener('dragleave', (e) => {
+      if (!this.#dropZone.contains(e.relatedTarget)) {
+        this.#dropOverlay.classList.remove('active');
+      }
+    });
+
+    this.#dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      this.#dropOverlay.classList.remove('active');
+      Array.from(e.dataTransfer.files).forEach(file => this.#sendFile(file));
+    });
   }
 
-  function addOwnerMessage(message) {
-    addMessage(createOwnerContainer(), message);
+  #submitMessage() {
+    const message = this.#chatInput.value.trim();
+    if (!message) return;
+
+    this.#addSentMessage(message);
+    this.#chatInput.value = '';
+    this.#chatInput.style.height = 'auto';
+
+    webSocketController.sendMessage(message);
   }
 
-  function addOtherMessage(message) {
-    const socketEvent = JSON.parse(message);
-    console.log(socketEvent);
-
-    if (socketEvent.type === EventType.MESSAGE) {
-      addMessage(createOtherContainer(), socketEvent.data[DataType.CONTENT]);
-    }
+  #sendFile(file) {
+    console.log('arquivo para enviar:', file.name, file.type, file.size);
+    // webSocketController.sendFile(file);
   }
 
-  function addMessage(ownerContainer, message) {
-    const messageContainer = document.createElement('div');
-    messageContainer.className = 'message';
-    messageContainer.innerText = message;
-
-    ownerContainer.appendChild(messageContainer)
-    chat.appendChild(ownerContainer);
+  #addSentMessage(message) {
+    this.#addMessage('sent', message);
   }
 
-  function sendWebSocketMessage(message) {
-    const socketEvent = {
-      type: EventType.MESSAGE,
-      data: { [DataType.CONTENT]: message }
-    };
-
-    webSocket.send(JSON.stringify(socketEvent))
+  #addReceivedMessage(message) {
+    this.#addMessage('received', message);
   }
 
-  init();
+  #addMessage(type, message) {
+    const group = document.createElement('div');
+    group.className = `msg-group ${ type }`;
+
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.innerText = message;
+
+    group.appendChild(bubble);
+    this.#messages.appendChild(group);
+    this.#messages.scrollTop = this.#messages.scrollHeight;
+  }
 }
 
-let chatController;
-document.addEventListener("DOMContentLoaded", () => {
-  const reference = document.body;
-  chatController = new ChatController(reference);
-})
+document.addEventListener('DOMContentLoaded', () => {
+  new ChatController(document.body);
+});

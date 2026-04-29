@@ -1,4 +1,4 @@
-export const DataType = Object.freeze({
+export const SocketEventDataType = Object.freeze({
   FROM: "FROM",
   TO: "TO",
   CONTENT: "CONTENT"

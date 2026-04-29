@@ -9,7 +9,7 @@ import lombok.Getter;
 public class SocketEvent {
 
     public enum EventType {
-        CLIENT_IN, CLIENT_OUT, MESSAGE, FILE
+        CLIENT_IN, CLIENT_OUT, LOGIN, MESSAGE, FILE
     }
 
     public enum DataType {

@@ -1,5 +1,3 @@
-import { webSocketController } from './WebSocketController.js';
-
 class HomeController {
 
   #nameInput;
@@ -21,7 +19,6 @@ class HomeController {
     const name = this.#nameInput.value.trim();
     if (!name) return;
 
-    webSocketController.initName(name);
     window.location.href = `/chat?name=${ encodeURIComponent(name) }`;
   }
 

@@ -35,7 +35,7 @@ class WebSocketController {
     this.#sendEvent(this.#buildSocketEvent(SocketEventType.FILE, file));
   }
 
-  initName(name) {
+  doLogin(name) {
     this.#sendEvent(this.#buildSocketEvent(SocketEventType.LOGIN, name));
   }
 

@@ -24,10 +24,7 @@ class ChatController {
     this.#bindChatInput();
     this.#bindSubmitButton();
     this.#bindDragAndDrop();
-
-    webSocketController.subscribe(SocketEventType.MESSAGE, (data) => {
-      this.#addReceivedMessage(data[SocketEventDataType.CONTENT]);
-    });
+    this.#bindWebSocketEvents();
   }
 
   #bindChatInput() {
@@ -63,6 +60,21 @@ class ChatController {
       e.preventDefault();
       this.#dropOverlay.classList.remove('active');
       Array.from(e.dataTransfer.files).forEach(file => this.#sendFile(file));
+    });
+  }
+
+  #bindWebSocketEvents() {
+    const params = new URLSearchParams(window.location.search);
+    const name = params.get('name');
+
+    if (!name) {
+      console.error("Nome não informado");
+      return;
+    }
+
+    webSocketController.doLogin(name);
+    webSocketController.subscribe(SocketEventType.MESSAGE, (data) => {
+      this.#addReceivedMessage(data[SocketEventDataType.CONTENT]);
     });
   }
 

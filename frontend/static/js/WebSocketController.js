@@ -11,10 +11,8 @@ class WebSocketController {
   }
 
   addAfterConnectCallback(callback) {
-    console.log("ADD")
     this.subscribe(SocketEventType.AFTER_CONNECT, callback);
 
-    console.log(this.#webSocket?.readyState)
     if (this.#webSocket?.readyState === WebSocket.OPEN) {
       this.#executeCallback(callback)
     }

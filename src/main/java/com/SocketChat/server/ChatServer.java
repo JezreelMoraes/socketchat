@@ -117,18 +117,14 @@ public class ChatServer extends WebSocketServer implements Loggable {
     }
 
     private Optional<Client> findClientByName(String name) {
-        WebSocket socket = getConnections().stream().filter(s -> {
-            Client client = s.getAttachment();
-            if (client == null) return false;
-            return client.name().equalsIgnoreCase(name);
-        }).findFirst().orElse(null);
-
-        if (socket == null) return Optional.empty();
-        return Optional.of(socket.getAttachment());
+        return getConnections().stream()
+            .map(s -> (Client) s.getAttachment())
+            .filter(client -> client != null && client.name().equalsIgnoreCase(name))
+            .findFirst();
     }
 
     private void addClientNetworkIfNecessary(Client client, String name) {
-        client.network().computeIfAbsent(name, k -> findClientByName(name).orElse(null));
+        client.network().computeIfAbsent(name, k -> findClientByName(k).orElse(null));
     }
 
     private void sendEvent(Client client, SocketEvent event) {

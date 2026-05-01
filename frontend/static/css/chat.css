@@ -71,10 +71,14 @@ body {
     border-left: 0.2rem solid transparent;
     transition: background 0.1s;
 
-    &:hover { background: var(--bg-input); }
+    &:hover { background: #1c2030; }
+
+    &.online {
+        border-left-color: var(--secondary-accent);
+    }
 
     &.active {
-        background: #161616;
+        background: #1f2433;
         border-left-color: var(--accent);
     }
 }
@@ -97,12 +101,14 @@ body {
 .conv-item__info {
     min-width: 0;
     flex: 1;
+    display: flex;
+    flex-direction: column;
 }
 
 .conv-item__name {
     font-size: var(--text-base);
     font-weight: 500;
-    color: #bbb;
+    color: var(--text-primary);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -110,7 +116,7 @@ body {
 
 .conv-item__preview {
     font-size: var(--text-sm);
-    color: #3a3a3a;
+    color: var(--text-muted);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -139,6 +145,10 @@ body {
 }
 
 /* ── Drop overlay ── */
+
+.js-drop-zone {
+    display: contents;
+}
 
 .drop-overlay {
     display: none;
@@ -190,7 +200,7 @@ body {
     display: block;
     font-size: var(--text-md);
     font-weight: 500;
-    color: #ccc;
+    color: var(--text-primary);
     font-family: var(--font-display);
 }
 
@@ -236,7 +246,7 @@ body {
 
 .msg-group__sender {
     font-size: var(--text-xs);
-    color: #333;
+    color: var(--text-muted);
     padding: 0 0.4rem;
     margin-bottom: 0.3rem;
     font-weight: 500;
@@ -314,5 +324,5 @@ body {
         stroke: var(--accent-light);
     }
 
-    &:hover { background: #222240; }
+    &:hover { background: #4a5ae0 }
 }

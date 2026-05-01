@@ -7,55 +7,57 @@
         <title>SocketChat</title>
     </head>
     <body>
-        <div class="chat-container js-drop-zone">
+        <div class="chat-container">
 
-            <aside class="sidebar">
+            <aside class="sidebar js-sidebar">
                 <div class="sidebar__header">
                     <span class="sidebar__logo">SocketChat</span>
                     <input class="sidebar__search js-search" type="text" placeholder="Buscar..." />
                 </div>
+
                 <ul class="conv-list js-conv-list"></ul>
             </aside>
 
-            <div class="main">
-                <div class="drop-overlay js-drop-overlay">
-                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
-                         stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                        <polyline points="17 8 12 3 7 8" />
-                        <line x1="12" y1="3" x2="12" y2="15" />
-                    </svg>
-                    <span>Solte para enviar</span>
-                </div>
-
-                <header class="topbar">
-                    <div class="topbar__avatar js-topbar-avatar"></div>
-                    <div class="topbar__info">
-                        <span class="topbar__name js-topbar-name">—</span>
-                        <span class="topbar__status js-topbar-status"></span>
-                    </div>
-                </header>
-
-                <div class="messages js-messages"></div>
-
-                <div class="inputbar">
-                    <textarea
-                        class="inputbar__input js-chat-input"
-                        placeholder="Mensagem..."
-                        rows="1"
-                    ></textarea>
-                    <button class="inputbar__btn js-message-submit">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            <main class="main js-chat">
+                <div class="js-drop-zone">
+                    <div class="drop-overlay js-drop-overlay">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
                              stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="22" y1="2" x2="11" y2="13" />
-                            <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="17 8 12 3 7 8" />
+                            <line x1="12" y1="3" x2="12" y2="15" />
                         </svg>
-                    </button>
-                </div>
+                        <span>Solte para enviar</span>
+                    </div>
 
-            </div>
+                    <header class="topbar">
+                        <div class="topbar__avatar js-topbar-avatar"></div>
+                        <div class="topbar__info">
+                            <span class="topbar__name js-topbar-name">—</span>
+                            <span class="topbar__status js-topbar-status"></span>
+                        </div>
+                    </header>
+
+                    <div class="messages js-messages"></div>
+
+                    <div class="inputbar">
+                        <textarea
+                            class="inputbar__input js-chat-input"
+                            placeholder="Mensagem..."
+                            rows="1"
+                        ></textarea>
+                        <button class="inputbar__btn js-message-submit">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="22" y1="2" x2="11" y2="13" stroke="#fff" />
+                                <polygon points="22 2 15 22 11 13 2 9 22 2" stroke="#fff" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </main>
         </div>
 
-        <script type="module" src="{{ url_for('static', filename='js/ChatController.js') }}"></script>
+        <script type="module" src="{{ url_for('static', filename='js/PageChatController.js') }}"></script>
     </body>
 </html>

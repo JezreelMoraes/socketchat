@@ -1,0 +1,57 @@
+@import "./reset.css";
+
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700&family=Inter:wght@400;500&display=swap');
+
+:root {
+    /* Background */
+    --bg:           #282a36;
+    --bg-surface:   #21222c;
+    --bg-input:     #2d2f3f;
+
+    /* Border */
+    --border:       #3a3c4e;
+    --border-focus: #6272a4;
+
+    /* Text */
+    --text-primary: #f8f8f2;
+    --text-muted:   #6272a4;
+    --text-hint:    #44475a;
+
+    /* Accent */
+    --accent:       #bd93f9;
+    --accent-light: #caa9fa;
+
+    /* Sent messages */
+    --sent-bg:      #44475a;
+    --sent-text:    #f8f8f2;
+
+    /* Received messages */
+    --received-bg:  #2d2f3f;
+    --received-text:#f8f8f2;
+
+    /* Button */
+    --btn-bg:       #bd93f9;
+    --btn-text:     #282a36;
+
+    /* Drop overlay */
+    --drop-bg:      rgba(40, 42, 54, 0.92);
+
+    /* Typography */
+    --font-display: 'Syne', sans-serif;
+    --font-body:    'Inter', sans-serif;
+
+    /* Font sizes */
+    --text-xs:   1rem;
+    --text-sm:   1.1rem;
+    --text-base: 1.3rem;
+    --text-md:   1.4rem;
+    --text-lg:   1.5rem;
+    --text-xl:   3.6rem;
+}
+
+body {
+    background: var(--bg);
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    color: var(--text-primary);
+}

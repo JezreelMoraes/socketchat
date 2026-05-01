@@ -43,10 +43,10 @@ export class ChatController {
     this.#bindCloseConversation();
   }
 
-  openConversation({ name, avatar }) {
+  openConversation({ name, avatar, online }) {
     this.#chatName.innerText = name;
     this.#chatAvatar.innerText = avatar;
-    this.#chatStatus.innerText = 'online'
+    this.#chatStatus.innerText = online ? 'online' : 'offline'
 
     this.#currentConversation = { name, avatar }
 

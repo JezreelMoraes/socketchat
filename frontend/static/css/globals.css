@@ -25,6 +25,10 @@
     --secondary-accent:       #20c210;
     --secondary-accent-light: #7dff75;
 
+    /* Accent Secondary */
+    --danger-accent: #da321f;
+    --danger-accent-light: #ff5d4b;
+
     /* Sent messages */
     --sent-bg:      #5b6cff;
     --sent-text:    #ffffff;

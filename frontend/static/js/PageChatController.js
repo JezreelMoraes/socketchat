@@ -11,19 +11,22 @@ class PageChatController {
   #chatController;
   #sidebarController;
 
+  #contacts = new Map();
+
   constructor(reference) {
     this.#username = this.#retrieveUserNameOrRedirectToLogin();
 
     this.#chatController = new ChatController(this, reference.querySelector(".js-chat"));
     this.#sidebarController = new ChatSidebarController(this, reference.querySelector(".js-sidebar"));
 
-    this.#sidebarController.addConversation({
+    this.#sidebarController.addConversationIfNecessary({
       name: this.#username,
       online: true,
     })
 
     this.#sidebarController.onConversationSelect = (data) => {
-      this.#chatController.openConversation(data);
+      const concatData = Object.assign(data, { online: this.#getContact(data.name).online })
+      this.#chatController.openConversation(concatData);
     };
 
     this.#doLogin();
@@ -50,12 +53,28 @@ class PageChatController {
 
     webSocketController.subscribe(SocketEventType.CLIENT_ON, (data) => {
       const name = data[SocketEventDataType.CONTENT];
-
-      this.#sidebarController.addConversation({
-        name: name,
-        online: true,
-      });
+      this.#updateContactOnlineStatus(name, true);
+      this.#sidebarController.addConversationIfNecessary({ name });
     });
+
+    webSocketController.subscribe(SocketEventType.CLIENT_OFF, (data) => {
+      const name = data[SocketEventDataType.CONTENT];
+      this.#updateContactOnlineStatus(name, false);
+      this.#sidebarController.setConversationOffline(name);
+    });
+  }
+
+  #updateContactOnlineStatus(name, online) {
+    const contact = this.#getContact(name)
+    contact.online = online;
+  }
+
+  #getContact(name) {
+    if (!this.#contacts[name]) {
+      this.#contacts[name] = { name, online: true }
+    }
+
+    return this.#contacts[name];
   }
 }
 

@@ -41,6 +41,7 @@ public class ChatServer extends WebSocketServer implements Loggable {
     @Override
     public void onClose(WebSocket socket, int code, String reason, boolean remote) {
         logInfo("Desconectou: " + socket.getRemoteSocketAddress());
+        announceClientOff(socket.getAttachment());
     }
 
     @Override
@@ -113,16 +114,16 @@ public class ChatServer extends WebSocketServer implements Loggable {
         Client client = Client.create(socket, name);
         socket.setAttachment(Client.create(socket, name));
 
-        announceNewClient(client);
-        announceOtherClients(client);
+        announceClientOn(client);
     }
 
-    private void announceOtherClients(Client client) {
-        forEachOtherClient(client, c -> sendEvent(client, SocketEventBuilder.clientAnnounce(c.name())));
+    private void announceClientOn(Client client) {
+        forEachOtherClient(client, c -> sendEvent(client, SocketEventBuilder.clientOn(c.name())));
+        forEachOtherClient(client, c -> sendEvent(c, SocketEventBuilder.clientOn(client.name())));
     }
 
-    private void announceNewClient(Client client) {
-        forEachOtherClient(client, c -> sendEvent(c, SocketEventBuilder.clientAnnounce(client.name())));
+    private void announceClientOff(Client client) {
+        forEachOtherClient(client, c -> sendEvent(c, SocketEventBuilder.clientOff(client.name())));
     }
 
     private void forEachOtherClient(Client client, Consumer<Client> action) {

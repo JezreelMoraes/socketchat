@@ -9,8 +9,14 @@ public class SocketEventBuilder {
         return socketEvent;
     }
 
-    public static SocketEvent clientAnnounce(String name) {
+    public static SocketEvent clientOn(String name) {
         SocketEvent socketEvent = new SocketEvent(SocketEvent.Type.CLIENT_ON);
+        socketEvent.addData(SocketEvent.DataType.CONTENT, name);
+        return socketEvent;
+    }
+
+    public static SocketEvent clientOff(String name) {
+        SocketEvent socketEvent = new SocketEvent(SocketEvent.Type.CLIENT_OFF);
         socketEvent.addData(SocketEvent.DataType.CONTENT, name);
         return socketEvent;
     }

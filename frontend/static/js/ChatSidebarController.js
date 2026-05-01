@@ -6,6 +6,8 @@ export class ChatSidebarController {
   #conversationList;
   #currentActiveConversation;
 
+  #conversationMap = new Map();
+
   onConversationSelect;
 
   constructor(pageChatController, reference) {
@@ -14,7 +16,13 @@ export class ChatSidebarController {
     this.#conversationList = reference.querySelector(".js-conv-list");
   }
 
-  addConversation({ name, lastMessage, active, online, unreadCount }) {
+  addConversationIfNecessary({ name, lastMessage, active, online = true, unreadCount }) {
+    if (this.#conversationMap[name]) {
+      console.log("Já existe conversa, tornando on-line");
+      this.#setConversationOnlineStatus(this.#conversationMap[name], true);
+      return;
+    }
+
     const conversation = document.createElement('li');
     const classes = ['conv-item']
     if (active) classes.push('active');
@@ -51,8 +59,24 @@ export class ChatSidebarController {
     }
 
     this.#bindConversation(conversation, { name, avatar })
-
     this.#conversationList.appendChild(conversation);
+
+    this.#conversationMap[name] = conversation;
+  }
+
+  setConversationOffline(name) {
+    if (!this.#conversationMap[name]) return;
+    this.#setConversationOnlineStatus(this.#conversationMap[name], false);
+  }
+
+  #setConversationOnlineStatus(conversation, online) {
+    if (online) {
+      conversation.classList.add("online")
+      conversation.classList.remove("offline")
+    } else {
+      conversation.classList.remove("online")
+      conversation.classList.add("offline")
+    }
   }
 
   #buildAvatar(name) {

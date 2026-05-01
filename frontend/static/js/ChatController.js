@@ -1,6 +1,7 @@
 import { webSocketController } from './WebSocketController.js';
 import { SocketEventType } from './SocketEventType.js';
 import { SocketEventDataType } from "./SocketEventDataType.js";
+import { getUrlParam } from "./UrlUtils.js";
 
 class ChatController {
 
@@ -64,15 +65,15 @@ class ChatController {
   }
 
   #bindWebSocketEvents() {
-    const params = new URLSearchParams(window.location.search);
-    const name = params.get('name');
+    const name = getUrlParam('name');
 
     if (!name) {
       console.error("Nome não informado");
       return;
     }
 
-    webSocketController.doLogin(name);
+    setTimeout(() => webSocketController.doLogin(name), 100);
+
     webSocketController.subscribe(SocketEventType.MESSAGE, (data) => {
       this.#addReceivedMessage(data[SocketEventDataType.CONTENT]);
     });
@@ -86,7 +87,8 @@ class ChatController {
     this.#chatInput.value = '';
     this.#chatInput.style.height = 'auto';
 
-    webSocketController.sendMessage(message);
+    const to = getUrlParam('to');
+    webSocketController.sendMessage(to, message);
   }
 
   #sendFile(file) {
@@ -114,6 +116,7 @@ class ChatController {
     this.#messages.appendChild(group);
     this.#messages.scrollTop = this.#messages.scrollHeight;
   }
+
 }
 
 document.addEventListener('DOMContentLoaded', () => {

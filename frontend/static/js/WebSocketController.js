@@ -27,16 +27,27 @@ class WebSocketController {
     callbackList.splice(index, 1);
   }
 
-  sendMessage(message) {
-    this.#sendEvent(this.#buildSocketEvent(SocketEventType.MESSAGE, message));
+  sendMessage(to, message) {
+    this.#sendEvent(this.#buildSocketEvent({
+      type: SocketEventType.MESSAGE,
+      to: to,
+      content: message
+    }));
   }
 
-  sendFile(file) {
-    this.#sendEvent(this.#buildSocketEvent(SocketEventType.FILE, file));
+  sendFile(to, file) {
+    this.#sendEvent(this.#buildSocketEvent({
+      type: SocketEventType.FILE,
+      to: to,
+      content: file
+    }));
   }
 
   doLogin(name) {
-    this.#sendEvent(this.#buildSocketEvent(SocketEventType.LOGIN, name));
+    this.#sendEvent(this.#buildSocketEvent({
+      type: SocketEventType.LOGIN,
+      content: name
+    }));
   }
 
   #initWebSocket() {
@@ -50,6 +61,8 @@ class WebSocketController {
 
   #processEvent(event) {
     const socketEvent = JSON.parse(event.data);
+    console.log("Recebendo: ", socketEvent)
+
     const callbackList = this.#eventListeners[socketEvent.type];
     if (!callbackList) return;
 
@@ -62,16 +75,18 @@ class WebSocketController {
     }
   }
 
-  #buildSocketEvent(eventType, content) {
+  #buildSocketEvent({ type, to, content }) {
     return {
-      type: eventType,
+      type: type,
       data: {
+        [SocketEventDataType.TO]: to,
         [SocketEventDataType.CONTENT]: content
       }
     };
   }
 
   #sendEvent(socketEvent) {
+    console.log(socketEvent);
     this.#webSocket.send(JSON.stringify(socketEvent));
   }
 }

@@ -1,9 +1,7 @@
 package com.SocketChat.server;
 
 import java.net.InetSocketAddress;
-import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.Optional;
 
 import org.java_websocket.WebSocket;
 import org.java_websocket.handshake.ClientHandshake;
@@ -16,8 +14,6 @@ import com.SocketChat.communs.SocketEventBuilder;
 
 public class ChatServer extends WebSocketServer implements Loggable {
 
-    private final Map<String, Set<WebSocket>> rooms = new ConcurrentHashMap<>();
-
     public static void main(String[] args) throws Exception {
         new ChatServer(8080).start();
     }
@@ -27,34 +23,27 @@ public class ChatServer extends WebSocketServer implements Loggable {
     }
 
     @Override
-    public void onOpen(WebSocket webSocket, ClientHandshake handshake) {
-        String room = parseRoom(handshake.getResourceDescriptor());
-        rooms.computeIfAbsent(room, k -> ConcurrentHashMap.newKeySet()).add(webSocket);
-        webSocket.setAttachment(room);
-
-        logInfo("Conectou na sala: " + room);
-        InetSocketAddress inetSocketAddress = webSocket.getRemoteSocketAddress();
-        logInfo("Conectou: " + inetSocketAddress);
-
-        ClientData clientData = ClientData.from(webSocket.getRemoteSocketAddress());
-        broadCastOtherClients(room, webSocket, SocketEventBuilder.newClientAnnounce(clientData));
+    public void onOpen(WebSocket socket, ClientHandshake handshake) {
+        logInfo("Conectou: " + socket.getRemoteSocketAddress());
     }
 
     @Override
-    public void onMessage(WebSocket webSocket, String message) {
-        String room = webSocket.getAttachment();
+    public void onMessage(WebSocket socket, String message) {
+        logInfo("Recebendo: " + message);
 
-        SocketEvent socketEvent = GsonUtils.fromJson(message, SocketEvent.class);
-        broadCastOtherClients(room, webSocket, socketEvent);
+        SocketEvent event = GsonUtils.fromJson(message, SocketEvent.class);
+        event.setSocket(socket);
+
+        processEvent(event);
     }
 
     @Override
-    public void onClose(WebSocket conn, int code, String reason, boolean remote) {
-        logInfo("Desconectou: " + conn.getRemoteSocketAddress());
+    public void onClose(WebSocket socket, int code, String reason, boolean remote) {
+        logInfo("Desconectou: " + socket.getRemoteSocketAddress());
     }
 
     @Override
-    public void onError(WebSocket conn, Exception ex) {
+    public void onError(WebSocket socket, Exception ex) {
         logError(ex.toString());
     }
 
@@ -68,18 +57,87 @@ public class ChatServer extends WebSocketServer implements Loggable {
         return "[ChatServer]";
     }
 
-    private String parseRoom(String resource) {
-        // ex: /chat/sala1 → "sala1"
-        String[] parts = resource.split("/");
-        return parts.length > 2 ? parts[2] : "geral";
-    }
+    private void processEvent(SocketEvent event)  {
+        if (!shouldProcessEvent(event)) {
+            logInfo("Ignorando cliente não logado");
+            return;
+        }
 
-    private void broadCastOtherClients(String room, WebSocket webSocket, SocketEvent socketEvent) {
-        Set<WebSocket> clients = rooms.getOrDefault(room, Set.of());
-        for (WebSocket client : clients) {
-            if (client != webSocket && client.isOpen()) {
-                client.send(GsonUtils.toJson(socketEvent));
-            }
+        switch (event.getType()) {
+            case LOGIN -> doLogin(event);
+            case MESSAGE -> sendMessage(event);
+            case FILE -> sendFile(event);
+            default -> logInfo("Ignorando evento: " + event.getType());
         }
     }
+
+    private void sendMessage(SocketEvent event) {
+        String toClientName = event.getData(SocketEvent.DataType.TO);
+        if (toClientName == null || toClientName.isEmpty()) {
+            logInfo("Ignorando mensagem sem destino");
+            return;
+        }
+
+        Client client = event.getSocket().getAttachment();
+        addClientNetworkIfNecessary(client, toClientName);
+
+        Client toClient = client.network().getOrDefault(toClientName, null);
+        if (toClient == null) {
+            logInfo("Cliente " + toClientName + " não encontrado");
+            return;
+        }
+
+        if (toClient.socket().isClosed()) {
+            logInfo("toClient deslogado");
+            client.network().remove(toClientName);
+            return;
+        }
+
+        String message = event.getData(SocketEvent.DataType.CONTENT);
+        sendEvent(toClient, SocketEventBuilder.message(client.name(), message));
+    }
+
+    private void sendFile(SocketEvent event) {
+        logInfo("Enviando arquivo...");
+    }
+
+    private void doLogin(SocketEvent event) {
+        WebSocket socket = event.getSocket();
+        String name = event.getData(SocketEvent.DataType.CONTENT);
+        socket.setAttachment(Client.create(socket, name));
+    }
+
+    private boolean shouldProcessEvent(SocketEvent event)  {
+        if (isLoggedIn(event.getSocket())) return true;
+        return event.getType().equals(SocketEvent.Type.LOGIN);
+    }
+
+    private boolean isLoggedIn(WebSocket socket) {
+        return socket.getAttachment() != null;
+    }
+
+    private Optional<Client> findClientByName(String name) {
+        WebSocket socket = getConnections().stream().filter(s -> {
+            Client client = s.getAttachment();
+            if (client == null) return false;
+            return client.name().equalsIgnoreCase(name);
+        }).findFirst().orElse(null);
+
+        if (socket == null) return Optional.empty();
+        return Optional.of(socket.getAttachment());
+    }
+
+    private void addClientNetworkIfNecessary(Client client, String name) {
+        client.network().computeIfAbsent(name, k -> findClientByName(name).orElse(null));
+    }
+
+    private void sendEvent(Client client, SocketEvent event) {
+        if (client.socket().isClosed()) {
+            logInfo("Cliente deslogado, ignorando envio de evento");
+            return;
+        }
+
+        client.socket().send(GsonUtils.toJson(event));
+    }
+
 }

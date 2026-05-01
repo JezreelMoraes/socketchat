@@ -3,24 +3,30 @@ package com.SocketChat.communs;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.java_websocket.WebSocket;
+
 import lombok.Getter;
+import lombok.Setter;
 
 @Getter
 public class SocketEvent {
 
-    public enum EventType {
-        CLIENT_IN, CLIENT_OUT, LOGIN, MESSAGE, FILE
+    public enum Type {
+        CLIENT_ON, CLIENT_OFF, LOGIN, MESSAGE, FILE
     }
 
     public enum DataType {
         FROM, TO, CONTENT
     }
 
-    private final EventType type;
+    private final Type type;
     private final Map<DataType, Object> data;
 
-    public SocketEvent(EventType eventType) {
-        this.type = eventType;
+    @Setter
+    private WebSocket socket;
+
+    public SocketEvent(Type type) {
+        this.type = type;
         this.data = new HashMap<>();
     }
 

@@ -38,15 +38,17 @@ export class ChatSidebarController {
     infoPreview.className = 'conv-item__preview';
     infoPreview.innerText = this.#formatLastMessagePreview(lastMessage);
 
-    const unread = document.createElement('span');
-    unread.className = 'conv-item__badge';
-    unread.innerText = this.#formatUnreadCount(unreadCount);
-
     conversation.appendChild(avatarElement);
     info.appendChild(infoName);
     info.appendChild(infoPreview);
     conversation.appendChild(info);
-    conversation.appendChild(unread);
+
+    if (unreadCount) {
+      const unread = document.createElement('span');
+      unread.className = 'conv-item__badge';
+      unread.innerText = this.#formatUnreadCount(unreadCount);
+      conversation.appendChild(unread);
+    }
 
     this.#bindConversation(conversation, { name, avatar })
 

@@ -6,32 +6,21 @@ import { SocketEventDataType } from "./SocketEventDataType.js";
 
 class PageChatController {
 
-  #userName;
+  #username;
 
   #chatController;
   #sidebarController;
 
   constructor(reference) {
-    this.#userName = this.#retrieveUserNameOrRedirectToLogin();
+    this.#username = this.#retrieveUserNameOrRedirectToLogin();
 
     this.#chatController = new ChatController(this, reference.querySelector(".js-chat"));
     this.#sidebarController = new ChatSidebarController(this, reference.querySelector(".js-sidebar"));
 
     this.#sidebarController.addConversation({
-      name: "Ana Lima",
-      lastMessage: "tá, vou ver aqui. Me manda o resto depois ples",
-      active: false,
+      name: this.#username,
       online: true,
-      unreadCount: 10
     })
-
-    this.#sidebarController.addConversation({
-      name: "Matheus Souza",
-      lastMessage: "Foda..",
-      active: false,
-      online: true,
-      unreadCount: 5
-    });
 
     this.#sidebarController.onConversationSelect = (data) => {
       this.#chatController.openConversation(data);
@@ -49,11 +38,23 @@ class PageChatController {
   #doLogin() {
     webSocketController.initWebSocket();
     webSocketController.addAfterConnectCallback(() => {
-      webSocketController.doLogin(this.#userName)
+      webSocketController.doLogin(this.#username)
     })
 
     webSocketController.subscribe(SocketEventType.MESSAGE, (data) => {
-      this.#chatController.addReceivedMessage(data[SocketEventDataType.CONTENT]);
+      const message = data[SocketEventDataType.CONTENT];
+      const from = data[SocketEventDataType.FROM];
+
+      this.#chatController.addReceivedMessage(from, message);
+    });
+
+    webSocketController.subscribe(SocketEventType.CLIENT_ON, (data) => {
+      const name = data[SocketEventDataType.CONTENT];
+
+      this.#sidebarController.addConversation({
+        name: name,
+        online: true,
+      });
     });
   }
 }

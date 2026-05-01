@@ -2,6 +2,7 @@ package com.SocketChat.server;
 
 import java.net.InetSocketAddress;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 import org.java_websocket.WebSocket;
 import org.java_websocket.handshake.ClientHandshake;
@@ -79,6 +80,11 @@ public class ChatServer extends WebSocketServer implements Loggable {
         }
 
         Client client = event.getSocket().getAttachment();
+        if (client.name().equalsIgnoreCase(toClientName)) {
+            logInfo("Ignorando mensagem para si mesmo");
+            return;
+        }
+
         addClientNetworkIfNecessary(client, toClientName);
 
         Client toClient = client.network().getOrDefault(toClientName, null);
@@ -104,7 +110,26 @@ public class ChatServer extends WebSocketServer implements Loggable {
     private void doLogin(SocketEvent event) {
         WebSocket socket = event.getSocket();
         String name = event.getData(SocketEvent.DataType.CONTENT);
+        Client client = Client.create(socket, name);
         socket.setAttachment(Client.create(socket, name));
+
+        announceNewClient(client);
+        announceOtherClients(client);
+    }
+
+    private void announceOtherClients(Client client) {
+        forEachOtherClient(client, c -> sendEvent(client, SocketEventBuilder.clientAnnounce(c.name())));
+    }
+
+    private void announceNewClient(Client client) {
+        forEachOtherClient(client, c -> sendEvent(c, SocketEventBuilder.clientAnnounce(client.name())));
+    }
+
+    private void forEachOtherClient(Client client, Consumer<Client> action) {
+        getConnections().stream()
+            .map(s -> (Client) s.getAttachment())
+            .filter(c -> !c.equals(client))
+            .forEach(action);
     }
 
     private boolean shouldProcessEvent(SocketEvent event)  {

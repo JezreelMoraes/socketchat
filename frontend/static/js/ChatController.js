@@ -17,7 +17,8 @@ export class ChatController {
   #dropZone;
   #dropOverlay;
 
-  #currentConversation
+  #currentConversation;
+  #conversationsHistory = new Map();
 
   constructor(pageChatController, reference) {
     this.#pageChatController = pageChatController
@@ -42,18 +43,40 @@ export class ChatController {
     this.#bindCloseConversation();
   }
 
-  openConversation({ name, avatar, history }) {
+  openConversation({ name, avatar }) {
     this.#chatName.innerText = name;
     this.#chatAvatar.innerText = avatar;
     this.#chatStatus.innerText = 'online'
 
     this.#currentConversation = { name, avatar }
 
+    this.#loadConversation(name);
     this.#showConversation();
   }
 
-  addReceivedMessage(message) {
-    this.#addMessage('received', message);
+  addReceivedMessage(from, message) {
+    this.#addMessageToHistory(from, 'received', message);
+
+    if (from === this.#currentConversation.name) {
+      this.#addMessage('received', message);
+    }
+  }
+
+  #getConversationHistory(name) {
+    if (!this.#conversationsHistory[name]) {
+      this.#conversationsHistory[name] = [];
+    }
+
+    return this.#conversationsHistory[name];
+  }
+
+  #loadConversation(name) {
+    const history = this.#getConversationHistory(name);
+
+    this.#messages.innerHTML = "";
+    history.forEach((sentMessage) => {
+      this.#addMessage(sentMessage.type, sentMessage.message);
+    })
   }
 
   #showConversation() {
@@ -124,7 +147,12 @@ export class ChatController {
   }
 
   #addSentMessage(message) {
+    this.#addMessageToHistory(this.#currentConversation.name, 'sent', message);
     this.#addMessage('sent', message);
+  }
+
+  #addMessageToHistory(name, type, message) {
+    this.#getConversationHistory(name).push({ type, message })
   }
 
   #addMessage(type, message) {

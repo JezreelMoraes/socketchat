@@ -1,4 +1,4 @@
-class HomeController {
+class PageHomeController {
 
   #nameInput;
   #submitButton;
@@ -19,7 +19,8 @@ class HomeController {
     const name = this.#nameInput.value.trim();
     if (!name) return;
 
-    window.location.href = `/chat?name=${ encodeURIComponent(name) }`;
+    sessionStorage.setItem("username", name);
+    window.location.href = '/chat';
   }
 
   #bindNameInput() {
@@ -34,5 +35,5 @@ class HomeController {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  new HomeController(document.body);
+  new PageHomeController(document.body);
 });

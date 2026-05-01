@@ -6,16 +6,17 @@ class WebSocketController {
   #webSocket;
   #eventListeners = {};
 
-  constructor() {
-    this.#initWebSocket();
-  }
 
-  addAfterConnectCallback(callback) {
-    this.subscribe(SocketEventType.AFTER_CONNECT, callback);
+  initWebSocket() {
+    console.log('Conectando...');
 
-    if (this.#webSocket?.readyState === WebSocket.OPEN) {
-      this.#executeCallback(callback)
-    }
+    const webSocket = new WebSocket('ws://localhost:8080');
+    webSocket.onopen = this.#onConnect;
+    webSocket.onmessage = (event) => this.#processEvent(event);
+    webSocket.onclose = this.#retryConnectionAfterOneSecond;
+    webSocket.onerror = (err) => console.error('Socket Error:', err);
+
+    this.#webSocket = webSocket;
   }
 
   subscribe(eventType, callback) {
@@ -59,21 +60,17 @@ class WebSocketController {
     }));
   }
 
-  #initWebSocket() {
-    console.log('Conectando...');
+  addAfterConnectCallback(callback) {
+    this.subscribe(SocketEventType.AFTER_CONNECT, callback);
 
-    const webSocket = new WebSocket('ws://localhost:8080');
-    webSocket.onopen = this.#onConnect;
-    webSocket.onmessage = (event) => this.#processEvent(event);
-    webSocket.onclose = this.#retryConnectionAfterOneSecond;
-    webSocket.onerror = (err) => console.error('Socket Error:', err);
-
-    this.#webSocket = webSocket;
+    if (this.#webSocket?.readyState === WebSocket.OPEN) {
+      this.#executeCallback(callback)
+    }
   }
 
   #retryConnectionAfterOneSecond = () => {
     console.log('Desconectado.')
-    setTimeout(() => this.#initWebSocket(), 1000);
+    setTimeout(() => this.initWebSocket(), 1000);
   }
 
   #onConnect = () => {
@@ -90,7 +87,7 @@ class WebSocketController {
 
   #executeCallback(callback, ...args) {
     try {
-      callback(args);
+      callback(...args);
     } catch (err) {
       console.error(err);
     }

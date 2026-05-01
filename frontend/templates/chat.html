@@ -19,9 +19,11 @@
             </aside>
 
             <main class="main js-chat">
-                <div class="js-drop-zone">
+                <div class="empty-state js-empty-state"></div>
+                <div class="js-drop-zone js-conversation" hidden>
                     <div class="drop-overlay js-drop-overlay">
-                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="1.5"
                              stroke-linecap="round" stroke-linejoin="round">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                             <polyline points="17 8 12 3 7 8" />
@@ -33,7 +35,7 @@
                     <header class="topbar">
                         <div class="topbar__avatar js-topbar-avatar"></div>
                         <div class="topbar__info">
-                            <span class="topbar__name js-topbar-name">—</span>
+                            <span class="topbar__name js-topbar-name"></span>
                             <span class="topbar__status js-topbar-status"></span>
                         </div>
                     </header>

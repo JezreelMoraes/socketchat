@@ -1,9 +1,15 @@
 export class ChatSidebarController {
 
+  #pageChatController;
+
   #sidebar;
   #conversationList;
+  #currentActiveConversation;
 
-  constructor(reference) {
+  onConversationSelect;
+
+  constructor(pageChatController, reference) {
+    this.#pageChatController = pageChatController;
     this.#sidebar = reference;
     this.#conversationList = reference.querySelector(".js-conv-list");
   }
@@ -16,9 +22,10 @@ export class ChatSidebarController {
 
     conversation.className = classes.join(" ");
 
-    const avatar = document.createElement('div');
-    avatar.className = 'conv-item__avatar';
-    avatar.innerText = name.split(" ").map(i => i[0].toUpperCase()).join("");
+    const avatar = this.#buildAvatar(name)
+    const avatarElement = document.createElement('div');
+    avatarElement.className = 'conv-item__avatar';
+    avatarElement.innerText = avatar;
 
     const info = document.createElement('div');
     info.className = 'conv-item__info';
@@ -35,13 +42,19 @@ export class ChatSidebarController {
     unread.className = 'conv-item__badge';
     unread.innerText = this.#formatUnreadCount(unreadCount);
 
-    conversation.appendChild(avatar);
+    conversation.appendChild(avatarElement);
     info.appendChild(infoName);
     info.appendChild(infoPreview);
     conversation.appendChild(info);
     conversation.appendChild(unread);
 
+    this.#bindConversation(conversation, { name, avatar })
+
     this.#conversationList.appendChild(conversation);
+  }
+
+  #buildAvatar(name) {
+    return name.split(" ").map(i => i[0].toUpperCase()).join("")
   }
 
   #formatLastMessagePreview(message) {
@@ -54,6 +67,25 @@ export class ChatSidebarController {
     if (!unreadCount) return "";
     if (unreadCount <= 9) return unreadCount;
     return "9+";
+  }
+
+  #bindConversation(conversation, data) {
+    conversation.addEventListener('click', () => {
+      if (this.#currentActiveConversation) {
+        this.#currentActiveConversation.reference.classList.remove('active');
+      }
+
+      conversation.classList.add('active');
+
+      this.#currentActiveConversation = {
+        reference: conversation,
+        data: data
+      };
+
+      if (this.onConversationSelect) {
+        this.onConversationSelect(data);
+      }
+    })
   }
 
 }

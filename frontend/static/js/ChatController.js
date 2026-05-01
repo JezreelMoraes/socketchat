@@ -1,9 +1,15 @@
 import { webSocketController } from './WebSocketController.js';
-import { SocketEventType } from './SocketEventType.js';
-import { SocketEventDataType } from "./SocketEventDataType.js";
-import { getUrlParam } from "./UrlUtils.js";
 
 export class ChatController {
+
+  #pageChatController;
+
+  #chatName;
+  #chatAvatar;
+  #chatStatus;
+
+  #chat
+  #emptyState
 
   #messages;
   #chatInput;
@@ -11,7 +17,18 @@ export class ChatController {
   #dropZone;
   #dropOverlay;
 
-  constructor(reference) {
+  #currentConversation
+
+  constructor(pageChatController, reference) {
+    this.#pageChatController = pageChatController
+
+    this.#chat = reference.querySelector(".js-conversation");
+    this.#emptyState = reference.querySelector(".js-empty-state");
+
+    this.#chatName = reference.querySelector('.js-topbar-name');
+    this.#chatAvatar = reference.querySelector('.js-topbar-avatar');
+    this.#chatStatus = reference.querySelector('.js-topbar-status');
+
     this.#messages = reference.querySelector('.js-messages');
     this.#submitButton = reference.querySelector('.js-message-submit');
     this.#dropZone = reference.querySelector('.js-drop-zone');
@@ -21,7 +38,32 @@ export class ChatController {
     this.#bindChatInput();
     this.#bindSubmitButton();
     this.#bindDragAndDrop();
-    this.#bindWebSocketEvents();
+
+    this.#bindCloseConversation();
+  }
+
+  openConversation({ name, avatar, history }) {
+    this.#chatName.innerText = name;
+    this.#chatAvatar.innerText = avatar;
+    this.#chatStatus.innerText = 'online'
+
+    this.#currentConversation = { name, avatar }
+
+    this.#showConversation();
+  }
+
+  addReceivedMessage(message) {
+    this.#addMessage('received', message);
+  }
+
+  #showConversation() {
+    this.#emptyState.hidden = true;
+    this.#chat.hidden = false;
+  }
+
+  #showEmptyState() {
+    this.#emptyState.hidden = false;
+    this.#chat.hidden = true;
   }
 
   #bindChatInput() {
@@ -60,10 +102,10 @@ export class ChatController {
     });
   }
 
-  #bindWebSocketEvents() {
-    webSocketController.subscribe(SocketEventType.MESSAGE, (data) => {
-      this.#addReceivedMessage(data[SocketEventDataType.CONTENT]);
-    });
+  #bindCloseConversation() {
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') this.#showEmptyState();
+    })
   }
 
   #submitMessage() {
@@ -74,21 +116,15 @@ export class ChatController {
     this.#chatInput.value = '';
     this.#chatInput.style.height = 'auto';
 
-    const to = getUrlParam('to');
-    webSocketController.sendMessage(to, message);
+    webSocketController.sendMessage(this.#currentConversation.name, message);
   }
 
   #sendFile(file) {
     console.log('arquivo para enviar:', file.name, file.type, file.size);
-    // webSocketController.sendFile(file);
   }
 
   #addSentMessage(message) {
     this.#addMessage('sent', message);
-  }
-
-  #addReceivedMessage(message) {
-    this.#addMessage('received', message);
   }
 
   #addMessage(type, message) {

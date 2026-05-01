@@ -3,7 +3,7 @@ import { SocketEventType } from './SocketEventType.js';
 import { SocketEventDataType } from "./SocketEventDataType.js";
 import { getUrlParam } from "./UrlUtils.js";
 
-class ChatController {
+export class ChatController {
 
   #messages;
   #chatInput;
@@ -13,15 +13,11 @@ class ChatController {
 
   constructor(reference) {
     this.#messages = reference.querySelector('.js-messages');
-    this.#chatInput = reference.querySelector('.js-chat-input');
     this.#submitButton = reference.querySelector('.js-message-submit');
     this.#dropZone = reference.querySelector('.js-drop-zone');
     this.#dropOverlay = reference.querySelector('.js-drop-overlay');
+    this.#chatInput = reference.querySelector('.js-chat-input');
 
-    this.#init();
-  }
-
-  #init() {
     this.#bindChatInput();
     this.#bindSubmitButton();
     this.#bindDragAndDrop();
@@ -65,17 +61,6 @@ class ChatController {
   }
 
   #bindWebSocketEvents() {
-    const name = getUrlParam('name');
-
-    if (!name) {
-      console.error("Nome não informado");
-      return;
-    }
-
-    webSocketController.addAfterConnectCallback(() => {
-      webSocketController.doLogin(name)
-    })
-
     webSocketController.subscribe(SocketEventType.MESSAGE, (data) => {
       this.#addReceivedMessage(data[SocketEventDataType.CONTENT]);
     });
@@ -120,7 +105,3 @@ class ChatController {
   }
 
 }
-
-document.addEventListener('DOMContentLoaded', () => {
-  new ChatController(document.body);
-});

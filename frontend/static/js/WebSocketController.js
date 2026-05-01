@@ -98,7 +98,7 @@ class WebSocketController {
 
   #processEvent(event) {
     const socketEvent = JSON.parse(event.data);
-    console.log("Recebendo: ", socketEvent)
+    console.log("Receiving: ", socketEvent)
 
     const callbackList = this.#eventListeners[socketEvent.type] || [];
     callbackList.forEach((callback) => {
@@ -117,7 +117,7 @@ class WebSocketController {
   }
 
   #sendEvent(socketEvent) {
-    console.log(socketEvent);
+    console.log("Sending: ", socketEvent);
     this.#webSocket.send(JSON.stringify(socketEvent));
   }
 }

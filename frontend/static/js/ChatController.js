@@ -72,7 +72,9 @@ class ChatController {
       return;
     }
 
-    setTimeout(() => webSocketController.doLogin(name), 100);
+    webSocketController.addAfterConnectCallback(() => {
+      webSocketController.doLogin(name)
+    })
 
     webSocketController.subscribe(SocketEventType.MESSAGE, (data) => {
       this.#addReceivedMessage(data[SocketEventDataType.CONTENT]);

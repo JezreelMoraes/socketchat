@@ -7,13 +7,24 @@ class WebSocketController {
   #eventListeners = {};
 
   constructor() {
-    this.#webSocket = this.#initWebSocket();
+    this.#initWebSocket();
+  }
+
+  addAfterConnectCallback(callback) {
+    console.log("ADD")
+    this.subscribe(SocketEventType.AFTER_CONNECT, callback);
+
+    console.log(this.#webSocket?.readyState)
+    if (this.#webSocket?.readyState === WebSocket.OPEN) {
+      this.#executeCallback(callback)
+    }
   }
 
   subscribe(eventType, callback) {
-    if (!this.#eventListeners[eventType]) {
+    if (this.#eventListeners[eventType] === undefined) {
       this.#eventListeners[eventType] = [];
     }
+
     this.#eventListeners[eventType].push(callback);
   }
 
@@ -51,28 +62,50 @@ class WebSocketController {
   }
 
   #initWebSocket() {
+    console.log('Conectando...');
+
     const webSocket = new WebSocket('ws://localhost:8080');
-    webSocket.onopen = () => console.log('Conectado!');
+    webSocket.onopen = this.#onConnect;
     webSocket.onmessage = (event) => this.#processEvent(event);
-    webSocket.onclose = () => console.log('Desconectado.');
-    webSocket.onerror = (err) => console.error('Erro:', err);
-    return webSocket;
+    webSocket.onclose = this.#retryConnectionAfterOneSecond;
+    webSocket.onerror = (err) => console.error('Socket Error:', err);
+
+    this.#webSocket = webSocket;
+  }
+
+  #retryConnectionAfterOneSecond = () => {
+    console.log('Desconectado.')
+    setTimeout(() => this.#initWebSocket(), 1000);
+  }
+
+  #onConnect = () => {
+    console.log('Conectado!');
+    this.#executeAfterConnectCallbacks();
+  }
+
+  #executeAfterConnectCallbacks = () => {
+    const callbackList = this.#eventListeners[SocketEventType.AFTER_CONNECT] || [];
+    callbackList.forEach((callback) => {
+      this.#executeCallback(callback)
+    })
+  }
+
+  #executeCallback(callback, ...args) {
+    try {
+      callback(args);
+    } catch (err) {
+      console.error(err);
+    }
   }
 
   #processEvent(event) {
     const socketEvent = JSON.parse(event.data);
     console.log("Recebendo: ", socketEvent)
 
-    const callbackList = this.#eventListeners[socketEvent.type];
-    if (!callbackList) return;
-
-    for (const callback of callbackList) {
-      try {
-        callback(socketEvent.data);
-      } catch (err) {
-        console.error(err);
-      }
-    }
+    const callbackList = this.#eventListeners[socketEvent.type] || [];
+    callbackList.forEach((callback) => {
+      this.#executeCallback(callback, socketEvent.data);
+    })
   }
 
   #buildSocketEvent({ type, to, content }) {

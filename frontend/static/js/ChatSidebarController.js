@@ -1,117 +1,117 @@
 export class ChatSidebarController {
 
-  #pageChatController;
+    #pageChatController;
 
-  #sidebar;
-  #conversationList;
-  #currentActiveConversation;
+    #sidebar;
+    #conversationList;
+    #currentActiveConversation;
 
-  #conversationMap = new Map();
+    #conversationMap = new Map();
 
-  onConversationSelect;
+    onConversationSelect;
 
-  constructor(pageChatController, reference) {
-    this.#pageChatController = pageChatController;
-    this.#sidebar = reference;
-    this.#conversationList = reference.querySelector(".js-conv-list");
-  }
-
-  addConversationIfNecessary({ name, lastMessage, active, online = true, unreadCount }) {
-    if (this.#conversationMap[name]) {
-      console.log("Já existe conversa, tornando on-line");
-      this.#setConversationOnlineStatus(this.#conversationMap[name], true);
-      return;
+    constructor(pageChatController, reference) {
+        this.#pageChatController = pageChatController;
+        this.#sidebar = reference;
+        this.#conversationList = reference.querySelector(".js-conv-list");
     }
 
-    const conversation = document.createElement('li');
-    const classes = ['conv-item']
-    if (active) classes.push('active');
-    if (online) classes.push('online');
+    addConversationIfNecessary({ name, lastMessage, active, online = true, unreadCount }) {
+        if (this.#conversationMap[name]) {
+            console.log("Já existe conversa, tornando on-line");
+            this.#setConversationOnlineStatus(this.#conversationMap[name], true);
+            return;
+        }
 
-    conversation.className = classes.join(" ");
+        const conversation = document.createElement('li');
+        const classes = ['conv-item']
+        if (active) classes.push('active');
+        if (online) classes.push('online');
 
-    const avatar = this.#buildAvatar(name)
-    const avatarElement = document.createElement('div');
-    avatarElement.className = 'conv-item__avatar';
-    avatarElement.innerText = avatar;
+        conversation.className = classes.join(" ");
 
-    const info = document.createElement('div');
-    info.className = 'conv-item__info';
+        const avatar = this.#buildAvatar(name)
+        const avatarElement = document.createElement('div');
+        avatarElement.className = 'conv-item__avatar';
+        avatarElement.innerText = avatar;
 
-    const infoName = document.createElement('span');
-    infoName.className = 'conv-item__name';
-    infoName.innerText = name;
+        const info = document.createElement('div');
+        info.className = 'conv-item__info';
 
-    const infoPreview = document.createElement('span');
-    infoPreview.className = 'conv-item__preview';
-    infoPreview.innerText = this.#formatLastMessagePreview(lastMessage);
+        const infoName = document.createElement('span');
+        infoName.className = 'conv-item__name';
+        infoName.innerText = name;
 
-    conversation.appendChild(avatarElement);
-    info.appendChild(infoName);
-    info.appendChild(infoPreview);
-    conversation.appendChild(info);
+        const infoPreview = document.createElement('span');
+        infoPreview.className = 'conv-item__preview';
+        infoPreview.innerText = this.#formatLastMessagePreview(lastMessage);
 
-    if (unreadCount) {
-      const unread = document.createElement('span');
-      unread.className = 'conv-item__badge';
-      unread.innerText = this.#formatUnreadCount(unreadCount);
-      conversation.appendChild(unread);
+        conversation.appendChild(avatarElement);
+        info.appendChild(infoName);
+        info.appendChild(infoPreview);
+        conversation.appendChild(info);
+
+        if (unreadCount) {
+            const unread = document.createElement('span');
+            unread.className = 'conv-item__badge';
+            unread.innerText = this.#formatUnreadCount(unreadCount);
+            conversation.appendChild(unread);
+        }
+
+        this.#bindConversation(conversation, { name, avatar })
+        this.#conversationList.appendChild(conversation);
+
+        this.#conversationMap[name] = conversation;
     }
 
-    this.#bindConversation(conversation, { name, avatar })
-    this.#conversationList.appendChild(conversation);
-
-    this.#conversationMap[name] = conversation;
-  }
-
-  setConversationOffline(name) {
-    if (!this.#conversationMap[name]) return;
-    this.#setConversationOnlineStatus(this.#conversationMap[name], false);
-  }
-
-  #setConversationOnlineStatus(conversation, online) {
-    if (online) {
-      conversation.classList.add("online")
-      conversation.classList.remove("offline")
-    } else {
-      conversation.classList.remove("online")
-      conversation.classList.add("offline")
+    setConversationOffline(name) {
+        if (!this.#conversationMap[name]) return;
+        this.#setConversationOnlineStatus(this.#conversationMap[name], false);
     }
-  }
 
-  #buildAvatar(name) {
-    return name.split(" ").map(i => i[0].toUpperCase()).join("")
-  }
+    #setConversationOnlineStatus(conversation, online) {
+        if (online) {
+            conversation.classList.add("online")
+            conversation.classList.remove("offline")
+        } else {
+            conversation.classList.remove("online")
+            conversation.classList.add("offline")
+        }
+    }
 
-  #formatLastMessagePreview(message) {
-    if (!message) return "";
-    if (message.length <= 30) return message;
-    return message.substring(0, 27) + "...";
-  }
+    #buildAvatar(name) {
+        return name.split(" ").map(i => i[0].toUpperCase()).join("")
+    }
 
-  #formatUnreadCount(unreadCount) {
-    if (!unreadCount) return "";
-    if (unreadCount <= 9) return unreadCount;
-    return "9+";
-  }
+    #formatLastMessagePreview(message) {
+        if (!message) return "";
+        if (message.length <= 30) return message;
+        return message.substring(0, 27) + "...";
+    }
 
-  #bindConversation(conversation, data) {
-    conversation.addEventListener('click', () => {
-      if (this.#currentActiveConversation) {
-        this.#currentActiveConversation.reference.classList.remove('active');
-      }
+    #formatUnreadCount(unreadCount) {
+        if (!unreadCount) return "";
+        if (unreadCount <= 9) return unreadCount;
+        return "9+";
+    }
 
-      conversation.classList.add('active');
+    #bindConversation(conversation, data) {
+        conversation.addEventListener('click', () => {
+            if (this.#currentActiveConversation) {
+                this.#currentActiveConversation.reference.classList.remove('active');
+            }
 
-      this.#currentActiveConversation = {
-        reference: conversation,
-        data: data
-      };
+            conversation.classList.add('active');
 
-      if (this.onConversationSelect) {
-        this.onConversationSelect(data);
-      }
-    })
-  }
+            this.#currentActiveConversation = {
+                reference: conversation,
+                data: data
+            };
+
+            if (this.onConversationSelect) {
+                this.onConversationSelect(data);
+            }
+        })
+    }
 
 }

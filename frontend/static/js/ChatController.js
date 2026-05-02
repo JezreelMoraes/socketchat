@@ -156,7 +156,7 @@ export class ChatController {
     }
 
     #updateChatStatus(online) {
-        this.#chatStatus.innerText = online ? 'online' : 'offline'
+        this.#chatStatus.innerText = online ? 'online' : 'offline';
 
         if (online) {
             this.#chatStatus.classList.remove('offline');

@@ -19,7 +19,7 @@ class PageHomeController {
         const name = this.#nameInput.value.trim();
         if (!name) return;
 
-        sessionStorage.setItem("username", name);
+        sessionStorage.setItem('username', name);
         window.location.href = '/chat';
     }
 

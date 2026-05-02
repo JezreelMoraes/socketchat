@@ -3,7 +3,7 @@ export class ChatSidebarController {
     #conversationList;
     #activeContact;
 
-    onSelectConversation
+    onSelectConversation;
 
     constructor(reference) {
         this.#conversationList = reference.querySelector('.js-conv-list');

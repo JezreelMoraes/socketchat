@@ -1,9 +1,9 @@
-import { ChatController } from "./ChatController.js";
-import { ChatSidebarController } from "./ChatSidebarController.js";
-import { webSocketController } from "./WebSocketController.js";
-import { SocketEventType } from "./SocketEventType.js";
-import { SocketEventDataType } from "./SocketEventDataType.js";
-import { Contact } from "./Contact.js";
+import { ChatController } from './ChatController.js';
+import { ChatSidebarController } from './ChatSidebarController.js';
+import { webSocketController } from './WebSocketController.js';
+import { SocketEventType } from './SocketEventType.js';
+import { SocketEventDataType } from './SocketEventDataType.js';
+import { Contact } from './Contact.js';
 
 class PageChatController {
 
@@ -14,8 +14,8 @@ class PageChatController {
     #sidebarController;
 
     constructor(reference) {
-        this.#chatController = new ChatController(reference.querySelector(".js-chat"));
-        this.#sidebarController = new ChatSidebarController(reference.querySelector(".js-sidebar"));
+        this.#chatController = new ChatController(reference.querySelector('.js-chat'));
+        this.#sidebarController = new ChatSidebarController(reference.querySelector('.js-sidebar'));
 
         this.#retrieveUserOrRedirectToLogin();
 
@@ -25,7 +25,7 @@ class PageChatController {
     }
 
     #retrieveUserOrRedirectToLogin() {
-        const username = sessionStorage.getItem("username");
+        const username = sessionStorage.getItem('username');
         if (!username) return window.location.href = '/';
 
         this.#user = this.#createContact(username);
@@ -40,7 +40,7 @@ class PageChatController {
     #bindChatEvents() {
         this.#chatController.onSendMessage = ((contact, message) => {
             webSocketController.sendMessage(contact.name, message);
-        })
+        });
     };
 
     #startWetSocket() {
@@ -67,8 +67,8 @@ class PageChatController {
         });
 
         webSocketController.addAfterConnectCallback(() => {
-            webSocketController.doLogin(this.#user.name)
-        })
+            webSocketController.doLogin(this.#user.name);
+        });
 
         webSocketController.initWebSocket();
     }

@@ -1,5 +1,5 @@
-import { SocketEventType } from "./SocketEventType.js";
-import { SocketEventDataType } from "./SocketEventDataType.js";
+import { SocketEventType } from './SocketEventType.js';
+import { SocketEventDataType } from './SocketEventDataType.js';
 
 class WebSocketController {
 
@@ -63,26 +63,26 @@ class WebSocketController {
         this.subscribe(SocketEventType.AFTER_CONNECT, callback);
 
         if (this.#webSocket?.readyState === WebSocket.OPEN) {
-            this.#executeCallback(callback)
+            this.#executeCallback(callback);
         }
     }
 
     #retryConnectionAfterOneSecond = () => {
-        console.log('Desconectado.')
+        console.log('Desconectado.');
         setTimeout(() => this.initWebSocket(), 1000);
-    }
+    };
 
     #onConnect = () => {
         console.log('Conectado!');
         this.#executeAfterConnectCallbacks();
-    }
+    };
 
     #executeAfterConnectCallbacks = () => {
         const callbackList = this.#eventListeners[SocketEventType.AFTER_CONNECT] || [];
         callbackList.forEach((callback) => {
-            this.#executeCallback(callback)
-        })
-    }
+            this.#executeCallback(callback);
+        });
+    };
 
     #executeCallback(callback, ...args) {
         try {
@@ -94,12 +94,12 @@ class WebSocketController {
 
     #processEvent(event) {
         const socketEvent = JSON.parse(event.data);
-        console.log("Receiving: ", socketEvent)
+        console.log('Receiving: ', socketEvent);
 
         const callbackList = this.#eventListeners[socketEvent.type] || [];
         callbackList.forEach((callback) => {
             this.#executeCallback(callback, socketEvent.data);
-        })
+        });
     }
 
     #buildSocketEvent({ type, to, content }) {
@@ -113,7 +113,7 @@ class WebSocketController {
     }
 
     #sendEvent(socketEvent) {
-        console.log("Sending: ", socketEvent);
+        console.log('Sending: ', socketEvent);
         this.#webSocket.send(JSON.stringify(socketEvent));
     }
 }

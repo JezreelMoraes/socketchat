@@ -1,4 +1,4 @@
-package com.SocketChat.communs;
+package com.socketchat.communs;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;

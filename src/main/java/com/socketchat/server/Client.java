@@ -1,4 +1,4 @@
-package com.SocketChat.server;
+package com.socketchat.server;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;

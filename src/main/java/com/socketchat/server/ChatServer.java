@@ -1,4 +1,4 @@
-package com.SocketChat.server;
+package com.socketchat.server;
 
 import java.net.InetSocketAddress;
 import java.util.Optional;
@@ -8,10 +8,10 @@ import org.java_websocket.WebSocket;
 import org.java_websocket.handshake.ClientHandshake;
 import org.java_websocket.server.WebSocketServer;
 
-import com.SocketChat.communs.GsonUtils;
-import com.SocketChat.communs.Loggable;
-import com.SocketChat.communs.SocketEvent;
-import com.SocketChat.communs.SocketEventBuilder;
+import com.socketchat.communs.GsonUtils;
+import com.socketchat.communs.Loggable;
+import com.socketchat.communs.SocketEvent;
+import com.socketchat.communs.SocketEventBuilder;
 
 public class ChatServer extends WebSocketServer implements Loggable {
 

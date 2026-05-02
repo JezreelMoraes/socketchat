@@ -1,4 +1,4 @@
-package com.SocketChat.communs;
+package com.socketchat.communs;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;

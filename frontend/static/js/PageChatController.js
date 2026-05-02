@@ -28,7 +28,7 @@ class PageChatController {
         const username = sessionStorage.getItem('username');
         if (!username) return window.location.href = '/';
 
-        this.#user = this.#createContact(username);
+        this.#user = this.#createContact(username, true);
     };
 
     #bindSidebarEvents() {
@@ -77,8 +77,8 @@ class PageChatController {
         return this.#contacts[name];
     }
 
-    #createContact(name) {
-        const contact = new Contact({ name, online: true });
+    #createContact(name, isUser) {
+        const contact = new Contact({ name, online: true, isUser });
 
         this.#contacts[name] = contact;
         this.#sidebarController.addContact(contact);

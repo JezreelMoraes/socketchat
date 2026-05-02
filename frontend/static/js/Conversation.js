@@ -21,7 +21,7 @@ export class Conversation {
 
         this.name = document.createElement('span');
         this.name.classList.add('conv-item__name');
-        this.name.innerText = contact.name;
+        this.name.innerText = this.#formatName(contact);
 
         this.preview = document.createElement('span');
         this.preview.classList.add('conv-item__preview');
@@ -65,6 +65,18 @@ export class Conversation {
 
     updatePreview(chatMessage) {
         this.preview.innerText = this.#formatPreview(chatMessage);
+    };
+
+    #formatName(contact) {
+        const name = contact.name;
+
+        if (contact.isUser) {
+            if (name.length <= 13) return name + ' (Você)';
+            return name.substring(0, 12) + '... (Você)';
+        }
+
+        if (name.length <= 30) return name;
+        return name.substring(0, 27) + '...';
     };
 
     #formatPreview(chatMessage) {

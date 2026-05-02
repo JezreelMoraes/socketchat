@@ -12,9 +12,11 @@ export class Contact {
     unread;
     conversation;
 
+    isUser;
+
     onActive;
 
-    constructor({ id, number, name, online, history, unread, active }) {
+    constructor({ id, number, name, online, history, unread, active, isUser }) {
         this.id = id;
         this.number = number;
         this.name = name;
@@ -23,6 +25,7 @@ export class Contact {
         this.history = history || [];
         this.unread = unread || 0;
         this.active = active || false;
+        this.isUser = isUser || false;
 
         this.conversation = new Conversation(this);
     }

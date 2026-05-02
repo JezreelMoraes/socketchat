@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="icon" href="{{ url_for('static', filename='assets/favicon.ico') }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+        <title>SocketChat - Login</title>
+    </head>
+    <body>
+        <main class="login">
+            <span class="login__logo">SocketChat</span>
+            <h1 class="login__title">Bem-vindo</h1>
+            <p class="login__sub">Digite seu nome para entrar no chat</p>
+            <div class="login__form">
+                <input class="login__input js-name-input" type="text" placeholder="Seu nome..." maxlength="32" />
+                <button class="login__btn js-enter-btn">Entrar</button>
+            </div>
+        </main>
+        <script type="module" src="{{ url_for('static', filename='js/PageHomeController.js') }}"></script>
+    </body>
+</html>

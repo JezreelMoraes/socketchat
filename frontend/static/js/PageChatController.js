@@ -3,78 +3,87 @@ import { ChatSidebarController } from "./ChatSidebarController.js";
 import { webSocketController } from "./WebSocketController.js";
 import { SocketEventType } from "./SocketEventType.js";
 import { SocketEventDataType } from "./SocketEventDataType.js";
+import { Contact } from "./Contact.js";
 
 class PageChatController {
 
-    #username;
+    #user;
+    #contacts = new Map();
 
     #chatController;
     #sidebarController;
 
-    #contacts = new Map();
-
     constructor(reference) {
-        this.#username = this.#retrieveUserNameOrRedirectToLogin();
+        this.#chatController = new ChatController(reference.querySelector(".js-chat"));
+        this.#sidebarController = new ChatSidebarController(reference.querySelector(".js-sidebar"));
 
-        this.#chatController = new ChatController(this, reference.querySelector(".js-chat"));
-        this.#sidebarController = new ChatSidebarController(this, reference.querySelector(".js-sidebar"));
+        this.#retrieveUserOrRedirectToLogin();
 
-        this.#sidebarController.addConversationIfNecessary({
-            name: this.#username,
-            online: true,
-        })
-
-        this.#sidebarController.onConversationSelect = (data) => {
-            const concatData = Object.assign(data, { online: this.#getContact(data.name).online })
-            this.#chatController.openConversation(concatData);
-        };
-
-        this.#doLogin();
+        this.#bindSidebarEvents();
+        this.#bindChatEvents();
+        this.#startWetSocket();
     }
 
-    #retrieveUserNameOrRedirectToLogin() {
+    #retrieveUserOrRedirectToLogin() {
         const username = sessionStorage.getItem("username");
-        if (username) return username;
-        window.location.href = '/';
+        if (!username) return window.location.href = '/';
+
+        this.#user = this.#createContact(username);
     };
 
-    #doLogin() {
-        webSocketController.initWebSocket();
-        webSocketController.addAfterConnectCallback(() => {
-            webSocketController.doLogin(this.#username)
-        })
+    #bindSidebarEvents() {
+        this.#sidebarController.onSelectConversation = (contact) => {
+            this.#chatController.openConversation(contact);
+        };
+    };
 
+    #bindChatEvents() {
+        this.#chatController.onSendMessage = ((contact, message) => {
+            webSocketController.sendMessage(contact.name, message);
+        })
+    };
+
+    #startWetSocket() {
         webSocketController.subscribe(SocketEventType.MESSAGE, (data) => {
             const message = data[SocketEventDataType.CONTENT];
             const from = data[SocketEventDataType.FROM];
+            const contact = this.#getContact(from);
 
-            this.#chatController.addReceivedMessage(from, message);
+            this.#chatController.addReceivedMessage(contact, message);
         });
 
         webSocketController.subscribe(SocketEventType.CLIENT_ON, (data) => {
             const name = data[SocketEventDataType.CONTENT];
-            this.#updateContactOnlineStatus(name, true);
-            this.#sidebarController.addConversationIfNecessary({ name });
+            const contact = this.#getContact(name) || this.#createContact(name);
+
+            contact.updateOnline(true);
         });
 
         webSocketController.subscribe(SocketEventType.CLIENT_OFF, (data) => {
             const name = data[SocketEventDataType.CONTENT];
-            this.#updateContactOnlineStatus(name, false);
-            this.#sidebarController.setConversationOffline(name);
-        });
-    }
+            const contact = this.#getContact(name);
 
-    #updateContactOnlineStatus(name, online) {
-        const contact = this.#getContact(name)
-        contact.online = online;
+            contact.updateOnline(false);
+        });
+
+        webSocketController.addAfterConnectCallback(() => {
+            webSocketController.doLogin(this.#user.name)
+        })
+
+        webSocketController.initWebSocket();
     }
 
     #getContact(name) {
-        if (!this.#contacts[name]) {
-            this.#contacts[name] = { name, online: true }
-        }
-
         return this.#contacts[name];
+    }
+
+    #createContact(name) {
+        const contact = new Contact({ name, online: true });
+
+        this.#contacts[name] = contact;
+        this.#sidebarController.addContact(contact);
+
+        return contact;
     }
 }
 

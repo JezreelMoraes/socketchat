@@ -133,7 +133,7 @@ public class ChatServer extends WebSocketServer implements Loggable {
             .forEach(action);
     }
 
-    private boolean shouldProcessEvent(SocketEvent event)  {
+    private boolean shouldProcessEvent(SocketEvent event) {
         if (isLoggedIn(event.getSocket())) return true;
         return event.getType().equals(SocketEvent.Type.LOGIN);
     }

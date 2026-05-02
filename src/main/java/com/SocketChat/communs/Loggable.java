@@ -11,7 +11,7 @@ public interface Loggable {
     }
 
     default String buildLogMessage(String message) {
-        return buildInfo() + " " + message;
+        return buildInfo() + ' ' + message;
     }
 
     String buildInfo();

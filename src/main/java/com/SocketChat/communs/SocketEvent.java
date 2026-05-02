@@ -12,7 +12,7 @@ import lombok.Setter;
 public class SocketEvent {
 
     public enum Type {
-        CLIENT_ON, CLIENT_OFF, LOGIN, MESSAGE, FILE
+        CLIENT_ON, CLIENT_OFF, LOGIN, READ, MESSAGE, FILE
     }
 
     public enum DataType {

@@ -16,6 +16,7 @@ import com.socketchat.communs.SocketEventBuilder;
 public class ChatServer extends WebSocketServer implements Loggable {
 
     public static void main(String[] args) throws Exception {
+        DatabaseUtils.init();
         new ChatServer(8080).start();
     }
 

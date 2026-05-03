@@ -1,22 +1,21 @@
 package com.socketchat.communs;
 
 import jakarta.persistence.Embeddable;
+import lombok.Getter;
+
 import java.util.Objects;
 
+@Getter
 @Embeddable
 public class PhoneNumber {
 
     private String value;
 
-    protected PhoneNumber() {} // JPA
+    protected PhoneNumber() { }
 
     public PhoneNumber(String value) {
         this.value = normalize(value);
         validate(this.value);
-    }
-
-    public String getValue() {
-        return value;
     }
 
     private String normalize(String input) {

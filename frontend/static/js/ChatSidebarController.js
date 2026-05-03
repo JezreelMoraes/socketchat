@@ -20,7 +20,7 @@ export class ChatSidebarController {
 
     #updateActiveContact(contact) {
         if (this.#activeContact) {
-            if (contact.name === this.#activeContact.name) return;
+            if (contact.number === this.#activeContact.number) return;
             this.#activeContact.updateActive(false);
         }
 

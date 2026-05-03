@@ -49,7 +49,7 @@ export class ChatController {
         const chatMessage = new ChatMessage({ type: 'received', content: message });
         contact.addMessage(chatMessage);
 
-        if (contact.name === this.#activeContact?.name) {
+        if (contact.number === this.#activeContact?.number) {
             this.#addMessage(chatMessage);
         }
     }

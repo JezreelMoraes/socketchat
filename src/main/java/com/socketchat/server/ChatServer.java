@@ -12,6 +12,8 @@ import com.socketchat.communs.GsonUtils;
 import com.socketchat.communs.Loggable;
 import com.socketchat.communs.SocketEvent;
 import com.socketchat.communs.SocketEventBuilder;
+import com.socketchat.server.model.User;
+import com.socketchat.server.service.UserService;
 
 public class ChatServer extends WebSocketServer implements Loggable {
 
@@ -42,6 +44,10 @@ public class ChatServer extends WebSocketServer implements Loggable {
     @Override
     public void onClose(WebSocket socket, int code, String reason, boolean remote) {
         logInfo("Desconectou: " + socket.getRemoteSocketAddress());
+
+        Client client = socket.getAttachment();
+        if (client == null) return;
+
         announceClientOff(socket.getAttachment());
     }
 
@@ -102,7 +108,7 @@ public class ChatServer extends WebSocketServer implements Loggable {
         }
 
         String message = event.getData(SocketEvent.DataType.CONTENT);
-        sendEvent(toClient, SocketEventBuilder.message(client.name(), message));
+        sendEvent(toClient, SocketEventBuilder.message(client.number(), message));
     }
 
     private void sendFile(SocketEvent event) {
@@ -111,20 +117,39 @@ public class ChatServer extends WebSocketServer implements Loggable {
 
     private void doLogin(SocketEvent event) {
         WebSocket socket = event.getSocket();
-        String name = event.getData(SocketEvent.DataType.CONTENT);
-        Client client = Client.create(socket, name);
-        socket.setAttachment(Client.create(socket, name));
+        String jsonUserLogin = event.getData(SocketEvent.DataType.CONTENT);
+        UserLogin userLogin = GsonUtils.fromJson(jsonUserLogin, UserLogin.class);
+
+        User user = UserService.findByNumber(userLogin.number())
+            .orElseGet(() -> UserService.create(userLogin));
+
+        Client client = Client.create(socket, user);
+        socket.setAttachment(client);
 
         announceClientOn(client);
     }
 
     private void announceClientOn(Client client) {
-        forEachOtherClient(client, c -> sendEvent(client, SocketEventBuilder.clientOn(c.name())));
-        forEachOtherClient(client, c -> sendEvent(c, SocketEventBuilder.clientOn(client.name())));
+        forEachOtherClient(client, c -> {
+            sendEvent(c, SocketEventBuilder.clientOn(UserLogin.fromUser(client.user())));
+        });
+
+        UserService.findAll()
+            .stream()
+            .filter(u -> !u.getId().equals(client.id()))
+            .forEach(u -> {
+                if (findClientById(u.getId()).isPresent()) {
+                    sendEvent(client, SocketEventBuilder.clientOn(UserLogin.fromUser(u)));
+                } else {
+                    sendEvent(client, SocketEventBuilder.clientOff(UserLogin.fromUser(u)));
+                }
+            });
     }
 
     private void announceClientOff(Client client) {
-        forEachOtherClient(client, c -> sendEvent(c, SocketEventBuilder.clientOff(client.name())));
+        forEachOtherClient(client, c -> {
+            sendEvent(c, SocketEventBuilder.clientOff(UserLogin.fromUser(client.user())));
+        });
     }
 
     private void forEachOtherClient(Client client, Consumer<Client> action) {
@@ -150,6 +175,14 @@ public class ChatServer extends WebSocketServer implements Loggable {
             .findFirst();
     }
 
+    private Optional<Client> findClientById(Long id) {
+        return getConnections()
+            .stream()
+            .map(s -> (Client) s.getAttachment())
+            .filter(client -> client != null && client.id().equals(id))
+            .findFirst();
+    }
+
     private void addClientNetworkIfNecessary(Client client, String name) {
         client.network().computeIfAbsent(name, k -> findClientByName(k).orElse(null));
     }
@@ -160,7 +193,9 @@ public class ChatServer extends WebSocketServer implements Loggable {
             return;
         }
 
-        client.socket().send(GsonUtils.toJson(event));
+        String content = GsonUtils.toJson(event);
+        logInfo("Enviando: " + content);
+        client.socket().send(content);
     }
 
 }

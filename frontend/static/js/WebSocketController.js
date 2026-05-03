@@ -52,10 +52,10 @@ class WebSocketController {
         }));
     }
 
-    doLogin(name) {
+    doLogin(userLogin) {
         this.#sendEvent(this.#buildSocketEvent({
             type: SocketEventType.LOGIN,
-            content: name
+            content: JSON.stringify(userLogin)
         }));
     }
 

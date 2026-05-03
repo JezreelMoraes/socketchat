@@ -33,7 +33,13 @@ public class UserService extends BaseService {
 
     public static Optional<User> findByNumber(String number) {
         return query(entityManager -> {
-            return Optional.of(entityManager.find(User.class, new PhoneNumber(number)));
+            return entityManager.createQuery(
+                    "SELECT u FROM User u WHERE u.number = :number",
+                    User.class
+                )
+                .setParameter("number", new PhoneNumber(number))
+                .getResultStream()
+                .findFirst();
         });
     }
 

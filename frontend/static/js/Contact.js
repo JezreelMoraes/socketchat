@@ -6,8 +6,8 @@ export class Contact {
     number;
     name;
     avatar;
-    active;
-    online;
+    active = false;
+    online = true;
     history;
     unread;
     conversation;
@@ -16,15 +16,13 @@ export class Contact {
 
     onActive;
 
-    constructor({ id, number, name, online, history, unread, active, isUser }) {
+    constructor({ id, number, name, history, unread, isUser }) {
         this.id = id;
         this.number = number;
         this.name = name;
         this.avatar = this.#buildAvatar(name);
-        this.online = online;
         this.history = history || [];
         this.unread = unread || 0;
-        this.active = active || false;
         this.isUser = isUser || false;
 
         this.conversation = new Conversation(this);

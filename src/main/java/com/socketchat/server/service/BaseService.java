@@ -8,7 +8,7 @@ import jakarta.persistence.EntityManager;
 
 public abstract class BaseService {
 
-    protected <T> T withNewTransaction(Function<EntityManager, T> fn) {
+    protected static <T> T withNewTransaction(Function<EntityManager, T> fn) {
         EntityManager entityManager = DatabaseUtils.getEntityManager();
 
         try {
@@ -30,7 +30,7 @@ public abstract class BaseService {
         }
     }
 
-    public <T> T query(Function<EntityManager, T> fn) {
+    protected static <T> T query(Function<EntityManager, T> fn) {
         EntityManager entityManager = DatabaseUtils.getEntityManager();
 
         try {

@@ -8,7 +8,7 @@ import com.socketchat.server.model.User;
 
 public class ConversationParticipantService extends BaseService {
 
-    public void addParticipant(Conversation conversation, User user, boolean admin) {
+    public static void addParticipant(Conversation conversation, User user, boolean admin) {
         withNewTransaction(entityManager -> {
             ConversationParticipant conversationParticipant = new ConversationParticipant(
                 entityManager.merge(conversation),
@@ -21,7 +21,7 @@ public class ConversationParticipantService extends BaseService {
         });
     }
 
-    public List<ConversationParticipant> findByConversation(Long conversationId) {
+    public static List<ConversationParticipant> findByConversation(Long conversationId) {
         return query(entityManager -> {
                 return entityManager.createQuery(
                     "FROM ConversationParticipant cp WHERE cp.conversation.id = :id",

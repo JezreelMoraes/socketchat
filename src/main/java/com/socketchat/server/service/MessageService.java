@@ -11,7 +11,7 @@ import com.socketchat.server.model.User;
 
 public class MessageService extends BaseService {
 
-    public Message send(
+    public static Message send(
         Conversation conversation,
         User sender,
         FileContent file,
@@ -33,7 +33,7 @@ public class MessageService extends BaseService {
         });
     }
 
-    public List<Message> getByConversation(Long conversationId) {
+    public static List<Message> getByConversation(Long conversationId) {
         return query(entityManager -> {
                 return entityManager.createQuery(
                     "FROM Message m WHERE m.conversation.id = :id ORDER BY m.dateCreated ASC",

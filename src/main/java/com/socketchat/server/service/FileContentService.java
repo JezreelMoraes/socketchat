@@ -1,10 +1,12 @@
 package com.socketchat.server.service;
 
+import java.util.Optional;
+
 import com.socketchat.server.model.FileContent;
 
 public class FileContentService extends BaseService {
 
-    public FileContent save(String name, String extension, String type, byte[] content) {
+    public static FileContent save(String name, String extension, String type, byte[] content) {
         return withNewTransaction(entityManager -> {
             FileContent file = new FileContent(
                 name, extension, type, content.length, content
@@ -15,9 +17,9 @@ public class FileContentService extends BaseService {
         });
     }
 
-    public FileContent find(Long id) {
+    public static Optional<FileContent> find(Long id) {
         return query(entityManager -> {
-            return entityManager.find(FileContent.class, id);
+            return Optional.of(entityManager.find(FileContent.class, id));
         });
     }
 }

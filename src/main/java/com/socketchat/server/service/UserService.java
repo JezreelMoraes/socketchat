@@ -4,14 +4,14 @@ import java.util.List;
 import java.util.Optional;
 
 import com.socketchat.communs.PhoneNumber;
-import com.socketchat.server.UserLogin;
+import com.socketchat.server.UserLoginEvent;
 import com.socketchat.server.model.User;
 
 public class UserService extends BaseService {
 
-    public static User create(UserLogin userLogin) {
+    public static User create(UserLoginEvent userLoginEvent) {
         return withNewTransaction(entityManager -> {
-            User user = new User(userLogin.name(), new PhoneNumber(userLogin.number()), null);
+            User user = new User(userLoginEvent.name(), new PhoneNumber(userLoginEvent.number()), null);
             entityManager.persist(user);
             return user;
         });

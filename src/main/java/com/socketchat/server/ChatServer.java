@@ -1,6 +1,7 @@
 package com.socketchat.server;
 
 import java.net.InetSocketAddress;
+import java.util.Date;
 import java.util.Optional;
 import java.util.function.Consumer;
 
@@ -8,10 +9,15 @@ import org.java_websocket.WebSocket;
 import org.java_websocket.handshake.ClientHandshake;
 import org.java_websocket.server.WebSocketServer;
 
+import com.socketchat.communs.EventContext;
+import com.socketchat.communs.EventData;
+import com.socketchat.communs.SocketEventRequest;
 import com.socketchat.communs.GsonUtils;
 import com.socketchat.communs.Loggable;
-import com.socketchat.communs.SocketEvent;
+import com.socketchat.communs.RawSocketEventRequest;
+import com.socketchat.communs.SocketEventResponse;
 import com.socketchat.communs.SocketEventBuilder;
+import com.socketchat.communs.enums.SocketEventType;
 import com.socketchat.server.model.User;
 import com.socketchat.server.service.UserService;
 
@@ -28,17 +34,15 @@ public class ChatServer extends WebSocketServer implements Loggable {
 
     @Override
     public void onOpen(WebSocket socket, ClientHandshake handshake) {
-        logInfo("Conectou: " + socket.getRemoteSocketAddress());
+        logInfo("Connecting: " + socket.getRemoteSocketAddress());
     }
 
     @Override
     public void onMessage(WebSocket socket, String message) {
-        logInfo("Recebendo: " + message);
+        logInfo("Receiving: " + message);
 
-        SocketEvent event = GsonUtils.fromJson(message, SocketEvent.class);
-        event.setSocket(socket);
-
-        processEvent(event);
+        RawSocketEventRequest event = GsonUtils.fromJson(message, RawSocketEventRequest.class);
+        handleRequest(SocketEventRequest.build(socket, event));
     }
 
     @Override
@@ -66,62 +70,70 @@ public class ChatServer extends WebSocketServer implements Loggable {
         return "[ChatServer]";
     }
 
-    private void processEvent(SocketEvent event)  {
-        if (!shouldProcessEvent(event)) {
+    private void handleRequest(SocketEventRequest request) {
+        if (!shouldProcessRequest(request)) {
             logInfo("Ignorando cliente não logado");
             return;
         }
 
-        switch (event.getType()) {
-            case LOGIN -> doLogin(event);
-            case MESSAGE -> sendMessage(event);
-            case FILE -> sendFile(event);
-            default -> logInfo("Ignorando evento: " + event.getType());
+        switch (request.type()) {
+            case LOGIN -> handle(request, UserLoginEvent.class, this::doLogin);
+            case MESSAGE -> handle(request, MessageEvent.class, this::sendMessage);
+            case FILE -> handle(request, FileEvent.class, this::sendFile);
+            default -> logInfo("Ignorando evento: " + request.type());
         }
     }
 
-    private void sendMessage(SocketEvent event) {
-        String toClientName = event.getData(SocketEvent.DataType.TO);
-        if (toClientName == null || toClientName.isEmpty()) {
+    private <T extends EventData> void handle(
+        SocketEventRequest request,
+        Class<T> clazz,
+        Consumer<EventContext<T>> handler
+    ) {
+        T data = GsonUtils.fromJson(request.data(), clazz);
+        handler.accept(EventContext.build(request.socket(), data));
+    }
+
+    private void sendMessage(EventContext<MessageEvent> context) {
+        Client client = context.client();
+        MessageEvent event = context.data();
+
+        if (event.toNumber() == null || event.toNumber().isEmpty()) {
             logInfo("Ignorando mensagem sem destino");
             return;
         }
 
-        Client client = event.getSocket().getAttachment();
-        if (client.name().equalsIgnoreCase(toClientName)) {
+        if (client.number().equalsIgnoreCase(event.toNumber())) {
             logInfo("Ignorando mensagem para si mesmo");
             return;
         }
 
-        addClientNetworkIfNecessary(client, toClientName);
-
-        Client toClient = client.network().getOrDefault(toClientName, null);
+        Client toClient = findClientByNumber(event.toNumber()).orElse(null);
         if (toClient == null) {
-            logInfo("Cliente " + toClientName + " não encontrado");
+            logInfo("Cliente [" + event.toNumber() + "] não encontrado");
             return;
         }
 
-        if (toClient.socket().isClosed()) {
-            logInfo("toClient deslogado");
-            client.network().remove(toClientName);
-            return;
-        }
+        MessageEvent toEvent = new MessageEvent(
+            toClient.number(),
+            client.number(),
+            event.content(),
+            new Date(),
+            false
+        );
 
-        String message = event.getData(SocketEvent.DataType.CONTENT);
-        sendEvent(toClient, SocketEventBuilder.message(client.number(), message));
+        sendEvent(toClient, SocketEventBuilder.message(toEvent));
     }
 
-    private void sendFile(SocketEvent event) {
+    private void sendFile(EventContext<FileEvent> eventContext) {
         logInfo("Enviando arquivo...");
     }
 
-    private void doLogin(SocketEvent event) {
-        WebSocket socket = event.getSocket();
-        String jsonUserLogin = event.getData(SocketEvent.DataType.CONTENT);
-        UserLogin userLogin = GsonUtils.fromJson(jsonUserLogin, UserLogin.class);
+    private void doLogin(EventContext<UserLoginEvent> context) {
+        WebSocket socket = context.socket();
+        UserLoginEvent data = context.data();
 
-        User user = UserService.findByNumber(userLogin.number())
-            .orElseGet(() -> UserService.create(userLogin));
+        User user = UserService.findByNumber(data.number())
+            .orElseGet(() -> UserService.create(data));
 
         Client client = Client.create(socket, user);
         socket.setAttachment(client);
@@ -131,7 +143,7 @@ public class ChatServer extends WebSocketServer implements Loggable {
 
     private void announceClientOn(Client client) {
         forEachOtherClient(client, c -> {
-            sendEvent(c, SocketEventBuilder.clientOn(UserLogin.fromUser(client.user())));
+            sendEvent(c, SocketEventBuilder.clientOn(client.user()));
         });
 
         UserService.findAll()
@@ -139,16 +151,16 @@ public class ChatServer extends WebSocketServer implements Loggable {
             .filter(u -> !u.getId().equals(client.id()))
             .forEach(u -> {
                 if (findClientById(u.getId()).isPresent()) {
-                    sendEvent(client, SocketEventBuilder.clientOn(UserLogin.fromUser(u)));
+                    sendEvent(client, SocketEventBuilder.clientOn(u));
                 } else {
-                    sendEvent(client, SocketEventBuilder.clientOff(UserLogin.fromUser(u)));
+                    sendEvent(client, SocketEventBuilder.clientOff(u));
                 }
             });
     }
 
     private void announceClientOff(Client client) {
         forEachOtherClient(client, c -> {
-            sendEvent(c, SocketEventBuilder.clientOff(UserLogin.fromUser(client.user())));
+            sendEvent(c, SocketEventBuilder.clientOff(client.user()));
         });
     }
 
@@ -159,19 +171,15 @@ public class ChatServer extends WebSocketServer implements Loggable {
             .forEach(action);
     }
 
-    private boolean shouldProcessEvent(SocketEvent event) {
-        if (isLoggedIn(event.getSocket())) return true;
-        return event.getType().equals(SocketEvent.Type.LOGIN);
+    private boolean shouldProcessRequest(SocketEventRequest request) {
+        if (request.isFromLoggedClient()) return true;
+        return request.type().equals(SocketEventType.LOGIN);
     }
 
-    private boolean isLoggedIn(WebSocket socket) {
-        return socket.getAttachment() != null;
-    }
-
-    private Optional<Client> findClientByName(String name) {
+    private Optional<Client> findClientByNumber(String number) {
         return getConnections().stream()
             .map(s -> (Client) s.getAttachment())
-            .filter(client -> client != null && client.name().equalsIgnoreCase(name))
+            .filter(client -> client != null && client.number().equalsIgnoreCase(number))
             .findFirst();
     }
 
@@ -183,18 +191,14 @@ public class ChatServer extends WebSocketServer implements Loggable {
             .findFirst();
     }
 
-    private void addClientNetworkIfNecessary(Client client, String name) {
-        client.network().computeIfAbsent(name, k -> findClientByName(k).orElse(null));
-    }
-
-    private void sendEvent(Client client, SocketEvent event) {
+    private <T extends EventData> void sendEvent(Client client, SocketEventResponse<T> event) {
         if (client.socket().isClosed()) {
             logInfo("Cliente deslogado, ignorando envio de evento");
             return;
         }
 
         String content = GsonUtils.toJson(event);
-        logInfo("Enviando: " + content);
+        logInfo("Sending: " + content);
         client.socket().send(content);
     }
 

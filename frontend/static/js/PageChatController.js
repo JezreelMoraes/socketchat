@@ -2,7 +2,6 @@ import { ChatController } from './ChatController.js';
 import { ChatSidebarController } from './ChatSidebarController.js';
 import { webSocketController } from './WebSocketController.js';
 import { SocketEventType } from './SocketEventType.js';
-import { SocketEventDataType } from './SocketEventDataType.js';
 import { Contact } from './Contact.js';
 import { UserLogin } from './UserLogin.js';
 
@@ -15,13 +14,13 @@ class PageChatController {
     #sidebarController;
 
     constructor(reference) {
-        this.#chatController = new ChatController(reference.querySelector('.js-chat'));
         this.#sidebarController = new ChatSidebarController(reference.querySelector('.js-sidebar'));
-
         this.#bindSidebarEvents();
-        this.#bindChatEvents();
 
         this.#retrieveUserOrRedirectToLogin().then(() => {
+            this.#chatController = new ChatController(this.#user, reference.querySelector('.js-chat'));
+            this.#bindChatEvents();
+
             this.#startWetSocket();
         });
     }
@@ -46,32 +45,23 @@ class PageChatController {
     };
 
     #bindChatEvents() {
-        this.#chatController.onSendMessage = ((contact, message) => {
-            webSocketController.sendMessage(contact.name, message);
+        this.#chatController.onSendMessage = ((messageEvent) => {
+            webSocketController.sendMessage(messageEvent);
         });
     };
 
     #startWetSocket() {
-        webSocketController.subscribe(SocketEventType.MESSAGE, (data) => {
-            const message = data[SocketEventDataType.CONTENT];
-            const from = data[SocketEventDataType.FROM];
-            const contact = this.#getContact(from);
-
-            this.#chatController.addReceivedMessage(contact, message);
+        webSocketController.subscribe(SocketEventType.MESSAGE, (messageEvent) => {
+            const contact = this.#getContact(messageEvent.fromNumber);
+            this.#chatController.addReceivedMessage(contact, messageEvent);
         });
 
-        webSocketController.subscribe(SocketEventType.CLIENT_ON, (data) => {
-            const userLogin = data[SocketEventDataType.CONTENT];
-            const contact = this.#getOrCreateContact(userLogin);
-
-            contact.updateOnline(true);
+        webSocketController.subscribe(SocketEventType.CLIENT_ON, (userLogin) => {
+            this.#getOrCreateContact(userLogin).updateOnline(true);
         });
 
-        webSocketController.subscribe(SocketEventType.CLIENT_OFF, (data) => {
-            const userLogin = data[SocketEventDataType.CONTENT];
-            const contact = this.#getOrCreateContact(userLogin);
-
-            contact.updateOnline(false);
+        webSocketController.subscribe(SocketEventType.CLIENT_OFF, (userLogin) => {
+            this.#getOrCreateContact(userLogin).updateOnline(false);
         });
 
         webSocketController.addAfterConnectCallback(() => {

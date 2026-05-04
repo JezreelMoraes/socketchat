@@ -1,5 +1,4 @@
 import { SocketEventType } from './SocketEventType.js';
-import { SocketEventDataType } from './SocketEventDataType.js';
 
 class WebSocketController {
 
@@ -7,7 +6,7 @@ class WebSocketController {
     #eventListeners = {};
 
     initWebSocket() {
-        console.log('Conectando...');
+        console.log('Connecting...');
 
         const webSocket = new WebSocket('ws://localhost:8080');
         webSocket.onopen = this.#onConnect;
@@ -36,27 +35,25 @@ class WebSocketController {
         callbackList.splice(index, 1);
     }
 
-    sendMessage(to, message) {
-        this.#sendEvent(this.#buildSocketEvent({
+    sendMessage(messageEvent) {
+        this.#sendEvent({
             type: SocketEventType.MESSAGE,
-            to: to,
-            content: message
-        }));
+            data: messageEvent
+        });
     }
 
     sendFile(to, file) {
-        this.#sendEvent(this.#buildSocketEvent({
+        this.#sendEvent({
             type: SocketEventType.FILE,
-            to: to,
-            content: file
-        }));
+            data: { to, file }
+        });
     }
 
     doLogin(userLogin) {
-        this.#sendEvent(this.#buildSocketEvent({
+        this.#sendEvent({
             type: SocketEventType.LOGIN,
-            content: JSON.stringify(userLogin)
-        }));
+            data: userLogin
+        });
     }
 
     addAfterConnectCallback(callback) {
@@ -100,16 +97,6 @@ class WebSocketController {
         callbackList.forEach((callback) => {
             this.#executeCallback(callback, socketEvent.data);
         });
-    }
-
-    #buildSocketEvent({ type, to, content }) {
-        return {
-            type: type,
-            data: {
-                [SocketEventDataType.TO]: to,
-                [SocketEventDataType.CONTENT]: content
-            }
-        };
     }
 
     #sendEvent(socketEvent) {

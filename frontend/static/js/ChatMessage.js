@@ -5,11 +5,11 @@ export class ChatMessage {
     content;
     date;
 
-    constructor({ type, from, content, date }) {
+    constructor({ type, messageEvent }) {
         this.type = type;
-        this.from = from;
-        this.content = content;
-        this.date = date || new Date();
+        this.from = messageEvent.fromNumber;
+        this.content = messageEvent.content;
+        this.date = messageEvent.date || new Date();
 
         Object.freeze(this);
     }

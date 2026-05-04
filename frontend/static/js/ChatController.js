@@ -1,6 +1,9 @@
 import { ChatMessage } from './ChatMessage.js';
+import { MessageEvent } from './MessageEvent.js';
 
 export class ChatController {
+
+    #user;
 
     #chat;
     #chatName;
@@ -18,7 +21,9 @@ export class ChatController {
 
     onSendMessage;
 
-    constructor(reference) {
+    constructor(user, reference) {
+        this.#user = user;
+
         this.#chat = reference.querySelector('.js-conversation');
         this.#emptyState = reference.querySelector('.js-empty-state');
 
@@ -45,8 +50,8 @@ export class ChatController {
         this.#loadConversation(contact);
     }
 
-    addReceivedMessage(contact, message) {
-        const chatMessage = new ChatMessage({ type: 'received', content: message });
+    addReceivedMessage(contact, messageEvent) {
+        const chatMessage = new ChatMessage({ type: 'received', messageEvent });
         contact.addMessage(chatMessage);
 
         if (contact.number === this.#activeContact?.number) {
@@ -124,10 +129,18 @@ export class ChatController {
         this.#chatInput.value = '';
         this.#chatInput.style.height = 'auto';
 
-        this.#addSentMessage(message);
+        const messageEvent = new MessageEvent({
+            fromNumber: this.#user.number,
+            toNumber: this.#activeContact.number,
+            content: message,
+            date: new Date(),
+            read: false,
+        });
+
+        this.#addSentMessage(messageEvent);
 
         if (this.onSendMessage) {
-            this.onSendMessage(this.#activeContact, message);
+            this.onSendMessage(messageEvent);
         }
     }
 
@@ -135,8 +148,8 @@ export class ChatController {
         console.log('arquivo para enviar:', file.name, file.type, file.size);
     }
 
-    #addSentMessage(message) {
-        const chatMessage = new ChatMessage({ type: 'sent', content: message });
+    #addSentMessage(messageEvent) {
+        const chatMessage = new ChatMessage({ type: 'sent', messageEvent });
 
         this.#activeContact.addMessage(chatMessage);
         this.#addMessage(chatMessage);

@@ -87,7 +87,7 @@ public class MessageService extends BaseService {
             false
         );
 
-        sendMessage(client, toMessageEvent);
+        sendMessage(toClient, toMessageEvent);
     }
 
     public void sendMessage(Client client, MessageEvent messageEvent) {

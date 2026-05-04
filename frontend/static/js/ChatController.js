@@ -1,5 +1,6 @@
 import { ChatMessage } from './ChatMessage.js';
 import { MessageEvent } from './MessageEvent.js';
+import { MessageDirection } from './MessageDirection.js';
 
 export class ChatController {
 
@@ -50,8 +51,8 @@ export class ChatController {
         this.#loadConversation(contact);
     }
 
-    addReceivedMessage(contact, messageEvent) {
-        const chatMessage = new ChatMessage({ type: 'received', messageEvent });
+    addChatMessage(contact, messageEvent) {
+        const chatMessage = new ChatMessage(messageEvent);
         contact.addMessage(chatMessage);
 
         if (contact.number === this.#activeContact?.number) {
@@ -133,11 +134,12 @@ export class ChatController {
             fromNumber: this.#user.number,
             toNumber: this.#activeContact.number,
             content: message,
-            date: new Date(),
+            direction: MessageDirection.SENT,
+            date: new Date().toISOString().slice(0, 19),
             read: false,
         });
 
-        this.#addSentMessage(messageEvent);
+        this.addChatMessage(this.#activeContact, messageEvent);
 
         if (this.onSendMessage) {
             this.onSendMessage(messageEvent);
@@ -146,13 +148,6 @@ export class ChatController {
 
     #sendFile(file) {
         console.log('arquivo para enviar:', file.name, file.type, file.size);
-    }
-
-    #addSentMessage(messageEvent) {
-        const chatMessage = new ChatMessage({ type: 'sent', messageEvent });
-
-        this.#activeContact.addMessage(chatMessage);
-        this.#addMessage(chatMessage);
     }
 
     #addMessage(chatMessage) {

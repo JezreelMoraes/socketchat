@@ -1,3 +1,5 @@
+import { MessageDirection } from './MessageDirection.js';
+
 export class ChatMessage {
 
     type;
@@ -5,11 +7,11 @@ export class ChatMessage {
     content;
     date;
 
-    constructor({ type, messageEvent }) {
-        this.type = type;
+    constructor(messageEvent) {
+        this.type = messageEvent.direction === MessageDirection.RECEIVED ? 'received' : 'sent';
         this.from = messageEvent.fromNumber;
         this.content = messageEvent.content;
-        this.date = messageEvent.date || new Date();
+        this.date = messageEvent.date || new Date().toISOString().slice(0, 19);
 
         Object.freeze(this);
     }

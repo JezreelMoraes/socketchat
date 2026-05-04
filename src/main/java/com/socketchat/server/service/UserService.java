@@ -11,6 +11,7 @@ import com.socketchat.communs.SocketEventBuilder;
 import com.socketchat.server.ChatServer;
 import com.socketchat.server.Client;
 import com.socketchat.server.UserLoginEvent;
+import com.socketchat.server.model.Conversation;
 import com.socketchat.server.model.User;
 
 public class UserService extends BaseService {
@@ -34,19 +35,17 @@ public class UserService extends BaseService {
     }
 
     public void announceClientOn(Client client) {
-        server.forEachOtherClient(client, c -> {
-            server.sendEvent(c, SocketEventBuilder.clientOn(client.user()));
+        server.forEachOtherClient(client, otherClient -> {
+            server.sendEvent(otherClient, SocketEventBuilder.clientOn(client.user()));
         });
 
-        findAll()
-            .stream()
-            .filter(u -> !u.getId().equals(client.id()))
-            .forEach(u -> {
-                if (server.findClientById(u.getId()).isPresent()) {
-                    server.sendEvent(client, SocketEventBuilder.clientOn(u));
-                } else {
-                    server.sendEvent(client, SocketEventBuilder.clientOff(u));
-                }
+        sendUserConversation(client, client.user());
+
+        findAll().stream()
+            .filter(user -> !user.getId().equals(client.id()))
+            .forEach(otherUser -> {
+                sendUserOnlineStatus(client, otherUser);
+                sendUserConversation(client, otherUser);
             });
     }
 
@@ -54,6 +53,25 @@ public class UserService extends BaseService {
         server.forEachOtherClient(client, c -> {
             server.sendEvent(c, SocketEventBuilder.clientOff(client.user()));
         });
+    }
+
+    public void sendUserOnlineStatus(Client client, User user) {
+        if (server.findClientById(user.getId()).isPresent()) {
+            server.sendEvent(client, SocketEventBuilder.clientOn(user));
+        } else {
+            server.sendEvent(client, SocketEventBuilder.clientOff(user));
+        }
+    }
+
+    public void sendUserConversation(Client client, User otherUser) {
+        Conversation conversation = ConversationService.findPrivate(client.id(), otherUser.getId())
+            .orElse(null);
+
+        if (conversation == null) return;
+
+        MessageService.listEventsByConversation(conversation.getId(), client.user()).forEach((messageEvent -> {
+            server.getMessageService().sendMessage(client, messageEvent);
+        }));
     }
 
     public static User create(UserLoginEvent userLoginEvent) {

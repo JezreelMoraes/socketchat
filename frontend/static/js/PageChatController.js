@@ -52,8 +52,12 @@ class PageChatController {
 
     #startWetSocket() {
         webSocketController.subscribe(SocketEventType.MESSAGE, (messageEvent) => {
-            const contact = this.#getContact(messageEvent.fromNumber);
-            this.#chatController.addReceivedMessage(contact, messageEvent);
+            const contactNumber = messageEvent.fromNumber === this.#user.number
+                ? messageEvent.toNumber
+                : messageEvent.fromNumber
+
+            const contact = this.#getContact(contactNumber);
+            this.#chatController.addChatMessage(contact, messageEvent);
         });
 
         webSocketController.subscribe(SocketEventType.CLIENT_ON, (userLogin) => {

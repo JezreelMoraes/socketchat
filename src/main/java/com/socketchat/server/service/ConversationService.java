@@ -35,8 +35,14 @@ public class ConversationService extends BaseService {
             try {
                 Conversation conversation = new Conversation(false, null, key, null);;
                 entityManager.persist(conversation);
-                entityManager.persist(new ConversationParticipant(conversation, userA, false));
-                entityManager.persist(new ConversationParticipant(conversation, userB, false));
+
+                if (userA.getId().equals(userB.getId())) {
+                    entityManager.persist(new ConversationParticipant(conversation, userA, false));
+                } else {
+                    entityManager.persist(new ConversationParticipant(conversation, userA, false));
+                    entityManager.persist(new ConversationParticipant(conversation, userB, false));
+                }
+
                 return conversation;
             } catch (Exception exception) {
                 return findByKey(entityManager, key).orElseThrow(() -> new RuntimeException(exception));

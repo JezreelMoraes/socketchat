@@ -43,4 +43,8 @@ public class Message extends BaseEntity {
     private MessageStatus messageTypeStatus;
 
     public Message() { }
+
+    public boolean isFrom(User user) {
+        return sender.getId().equals(user.getId());
+    }
 }

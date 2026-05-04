@@ -6,18 +6,21 @@ import com.socketchat.server.model.User;
 
 public record Client(
     WebSocket socket,
-    User user,
-    Long id,
-    String name,
-    String number
+    User user
 ) {
     public static Client create(WebSocket socket, User user) {
-        return new Client(
-            socket,
-            user,
-            user.getId(),
-            user.getName(),
-            user.getNumber().getValue()
-        );
+        return new Client(socket, user);
+    }
+
+    public Long id() {
+        return user.getId();
+    }
+
+    public String name() {
+        return user.getName();
+    }
+
+    public String number() {
+        return user.getNumber().getValue();
     }
 }

@@ -1,10 +1,12 @@
 package com.socketchat.server.service;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import com.socketchat.communs.EventContext;
 import com.socketchat.communs.SocketEventBuilder;
+import com.socketchat.communs.enums.MessageDirection;
 import com.socketchat.communs.enums.MessageStatus;
 import com.socketchat.communs.enums.MessageType;
 import com.socketchat.server.ChatServer;
@@ -14,6 +16,8 @@ import com.socketchat.server.model.Conversation;
 import com.socketchat.server.model.FileContent;
 import com.socketchat.server.model.Message;
 import com.socketchat.server.model.User;
+
+import jakarta.persistence.EntityManager;
 
 public class MessageService extends BaseService {
 
@@ -78,11 +82,16 @@ public class MessageService extends BaseService {
             toClient.number(),
             client.number(),
             messageEvent.content(),
-            new Date(),
+            MessageDirection.RECEIVED,
+            LocalDateTime.now(),
             false
         );
 
-        server.sendEvent(toClient, SocketEventBuilder.message(toMessageEvent));
+        sendMessage(client, toMessageEvent);
+    }
+
+    public void sendMessage(Client client, MessageEvent messageEvent) {
+        server.sendEvent(client, SocketEventBuilder.message(messageEvent));
     }
 
     private boolean shouldSendMessage(Client client, MessageEvent messageEvent) {
@@ -116,7 +125,7 @@ public class MessageService extends BaseService {
         });
     }
 
-    public static List<Message> getByConversation(Long conversationId) {
+    public static List<Message> listByConversation(Long conversationId) {
         return query(entityManager -> {
             return entityManager.createQuery(
                 "FROM Message m WHERE m.conversation.id = :id ORDER BY m.dateCreated ASC",
@@ -124,6 +133,65 @@ public class MessageService extends BaseService {
             )   .setParameter("id", conversationId)
                 .getResultList();
         });
+    }
+
+    public static List<MessageEvent> listEventsByConversation(Long conversationId, User me) {
+        return query(em -> {
+            List<Message> messages = em.createQuery(
+                    "FROM Message m WHERE m.conversation.id = :id ORDER BY m.dateCreated ASC",
+                    Message.class
+                )
+                .setParameter("id", conversationId)
+                .getResultList();
+
+            return messages.stream()
+                .map(m -> toEvent(em, m, me))
+                .toList();
+        });
+    }
+
+    public static Optional<User> findRecipient(Message message) {
+        return query(em ->
+            em.createQuery("""
+            SELECT cp.user FROM ConversationParticipant cp
+            WHERE cp.conversation.id = :cid
+              AND cp.user.id <> :senderId
+        """, User.class)
+                .setParameter("cid", message.getConversation().getId())
+                .setParameter("senderId", message.getSender().getId())
+                .getResultStream()
+                .findFirst()
+        );
+    }
+
+    public static MessageEvent toEvent(EntityManager em, Message message, User me) {
+        boolean isMeSender = message.getSender().getId().equals(me.getId());
+
+        User other;
+
+        if (isMeSender) {
+            other = em.createQuery("""
+            SELECT cp.user FROM ConversationParticipant cp
+            WHERE cp.conversation.id = :cid
+              AND cp.user.id <> :meId
+        """, User.class)
+            .setParameter("cid", message.getConversation().getId())
+            .setParameter("meId", me.getId())
+            .getResultStream()
+            .findFirst()
+            .orElse(me);
+        } else {
+            other = message.getSender();
+        }
+
+        return new MessageEvent(
+            other.getNumber().getValue(),
+            me.getNumber().getValue(),
+            message.getContent(),
+            isMeSender ? MessageDirection.SENT : MessageDirection.RECEIVED,
+            message.getDateCreated(),
+            message.getMessageTypeStatus() == MessageStatus.READ
+        );
     }
 
     @Override

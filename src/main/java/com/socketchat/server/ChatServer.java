@@ -19,6 +19,9 @@ import com.socketchat.communs.enums.SocketEventType;
 import com.socketchat.server.service.MessageService;
 import com.socketchat.server.service.UserService;
 
+import lombok.Getter;
+
+@Getter
 public class ChatServer extends WebSocketServer implements Loggable {
 
     private final UserService userService;

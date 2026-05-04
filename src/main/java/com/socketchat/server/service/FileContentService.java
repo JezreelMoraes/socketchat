@@ -2,9 +2,16 @@ package com.socketchat.server.service;
 
 import java.util.Optional;
 
+import com.socketchat.server.ChatServer;
 import com.socketchat.server.model.FileContent;
 
 public class FileContentService extends BaseService {
+
+    private final ChatServer server;
+
+    public FileContentService(ChatServer server) {
+        this.server = server;
+    }
 
     public static FileContent save(String name, String extension, String type, byte[] content) {
         return withNewTransaction(entityManager -> {
@@ -21,5 +28,10 @@ public class FileContentService extends BaseService {
         return query(entityManager -> {
             return Optional.of(entityManager.find(FileContent.class, id));
         });
+    }
+
+    @Override
+    public String buildInfo() {
+        return "[FileContentService]";
     }
 }

@@ -2,11 +2,12 @@ package com.socketchat.server.service;
 
 import java.util.function.Function;
 
+import com.socketchat.communs.Loggable;
 import com.socketchat.server.DatabaseUtils;
 
 import jakarta.persistence.EntityManager;
 
-public abstract class BaseService {
+public abstract class BaseService implements Loggable {
 
     protected static <T> T withNewTransaction(Function<EntityManager, T> fn) {
         EntityManager entityManager = DatabaseUtils.getEntityManager();

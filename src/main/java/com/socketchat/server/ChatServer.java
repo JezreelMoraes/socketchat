@@ -49,7 +49,7 @@ public class ChatServer extends WebSocketServer implements Loggable {
         logInfo("Receiving: " + message);
 
         RawSocketEventRequest event = GsonUtils.fromJson(message, RawSocketEventRequest.class);
-        handleRequest(SocketEventRequest.build(socket, event));
+        handleRequest(new SocketEventRequest(socket, event));
     }
 
     @Override

@@ -19,7 +19,6 @@ public abstract class BaseService implements Loggable {
 
             entityManager.getTransaction().commit();
             return result;
-
         } catch (Throwable throwable) {
             if (entityManager.getTransaction().isActive()) {
                 entityManager.getTransaction().rollback();

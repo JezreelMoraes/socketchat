@@ -10,7 +10,10 @@ public class DatabaseUtils {
         Persistence.createEntityManagerFactory("socketchatPU");
 
     public static void init() {
-        getEntityManager().getTransaction().begin();
+        EntityManager entityManager = getEntityManager();
+        entityManager.getTransaction().begin();
+        entityManager.getTransaction().commit();
+        entityManager.close();
     }
 
     public static EntityManager getEntityManager() {

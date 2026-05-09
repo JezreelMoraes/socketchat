@@ -12,8 +12,8 @@ public record SocketEventRequest(
     SocketEventType type,
     JsonObject data
 ) {
-    public static SocketEventRequest build(WebSocket socket, RawSocketEventRequest request) {
-        return new SocketEventRequest(
+    public SocketEventRequest(WebSocket socket, RawSocketEventRequest request) {
+        this(
             socket,
             socket.getAttachment(),
             request.type(),

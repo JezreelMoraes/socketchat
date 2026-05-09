@@ -28,7 +28,7 @@ export class ChatController {
         this.#chat = reference.querySelector('.js-conversation');
         this.#emptyState = reference.querySelector('.js-empty-state');
 
-        this.#chatName = reference.querySelector('.js-topbar-name');
+        this.#chatName = reference.querySelector('.js-topbar-username');
         this.#chatAvatar = reference.querySelector('.js-topbar-avatar');
         this.#chatStatus = reference.querySelector('.js-topbar-status');
 
@@ -45,7 +45,7 @@ export class ChatController {
     }
 
     openConversation(contact) {
-        this.#chatName.innerText = contact.name;
+        this.#chatName.innerText = contact.username;
         this.#chatAvatar.innerText = contact.avatar;
         this.#updateChatStatus(contact.online);
         this.#loadConversation(contact);

@@ -4,7 +4,7 @@ export class Contact {
 
     id;
     number;
-    name;
+    username;
     avatar;
     active = false;
     online = true;
@@ -16,11 +16,11 @@ export class Contact {
 
     onActive;
 
-    constructor({ id, number, name, history, unread, isUser }) {
+    constructor({ id, number, username, history, unread, isUser }) {
         this.id = id;
         this.number = number;
-        this.name = name;
-        this.avatar = this.#buildAvatar(name);
+        this.username = username;
+        this.avatar = this.#buildAvatar(username);
         this.history = history || [];
         this.unread = unread || 0;
         this.isUser = isUser || false;
@@ -63,8 +63,8 @@ export class Contact {
         return this.history.at(-1);
     }
 
-    #buildAvatar(name) {
-        if (!name) return ':C';
-        return name.split(' ').map(i => i[0].toUpperCase()).join('');
+    #buildAvatar(username) {
+        if (!username) return ':C';
+        return username.split(' ').map(i => i[0].toUpperCase()).join('');
     };
 }

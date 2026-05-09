@@ -2,7 +2,7 @@
 <html lang="pt-br">
     <head>
         <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta username="viewport" content="width=device-width, initial-scale=1.0">
         <link rel="icon" href="{{ url_for('static', filename='assets/favicon.ico') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
         <title>SocketChat - Login</title>
@@ -13,7 +13,7 @@
             <h1 class="login__title">Bem-vindo</h1>
             <p class="login__sub">Digite seu nome para entrar no chat</p>
             <div class="login__form">
-                <input class="login__input js-name-input" type="text" placeholder="Seu nome..." maxlength="32" />
+                <input class="login__input js-username-input" type="text" placeholder="Seu nome..." maxlength="32" />
                 <input class="login__input js-number-input" type="text" placeholder="Seu número" maxlength="11" />
                 <button class="login__btn js-enter-btn">Entrar</button>
             </div>

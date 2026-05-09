@@ -1,11 +1,11 @@
 class PageLoginController {
 
-    #nameInput;
+    #usernameInput;
     #numberInput;
     #submitButton;
 
     constructor(reference) {
-        this.#nameInput = reference.querySelector('.js-name-input');
+        this.#usernameInput = reference.querySelector('.js-username-input');
         this.#numberInput = reference.querySelector('.js-number-input');
         this.#submitButton = reference.querySelector('.js-enter-btn');
 
@@ -15,8 +15,8 @@ class PageLoginController {
     }
 
     #login() {
-        const name = this.#nameInput.value.trim();
-        if (!name) return;
+        const username = this.#usernameInput.value.trim();
+        if (!username) return;
 
         const number = this.#numberInput.value.trim();
         if (!number) return;
@@ -26,19 +26,19 @@ class PageLoginController {
             return;
         }
 
-        sessionStorage.setItem('username', name);
+        sessionStorage.setItem('username', username);
         sessionStorage.setItem('number', number);
         window.location.href = '/chat';
     }
 
     #bindNameInput() {
-        this.#nameInput.addEventListener('keydown', (event) => {
+        this.#usernameInput.addEventListener('keydown', (event) => {
             if (event.key === 'Enter') this.#login();
         });
     }
 
     #bindNumberInput() {
-        this.#nameInput.addEventListener('keydown', (event) => {
+        this.#usernameInput.addEventListener('keydown', (event) => {
             if (event.key === 'Enter') this.#login();
         });
     }

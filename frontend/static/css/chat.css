@@ -120,7 +120,7 @@ body {
     flex-direction: column;
 }
 
-.conv-item__name {
+.conv-item__username {
     font-size: var(--text-base);
     font-weight: 500;
     color: var(--text-primary);

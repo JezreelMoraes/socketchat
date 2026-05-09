@@ -2,7 +2,7 @@ export class Conversation {
 
     reference;
     avatar;
-    name;
+    username;
     preview;
     unread;
 
@@ -19,16 +19,16 @@ export class Conversation {
         const info = document.createElement('div');
         info.classList.add('conv-item__info');
 
-        this.name = document.createElement('span');
-        this.name.classList.add('conv-item__name');
-        this.name.innerText = this.#formatName(contact);
+        this.username = document.createElement('span');
+        this.username.classList.add('conv-item__username');
+        this.username.innerText = this.#formatUsername(contact);
 
         this.preview = document.createElement('span');
         this.preview.classList.add('conv-item__preview');
         this.updatePreview(contact.getLastMessage());
 
         this.reference.appendChild(this.avatar);
-        info.appendChild(this.name);
+        info.appendChild(this.username);
         info.appendChild(this.preview);
         this.reference.appendChild(info);
 
@@ -67,16 +67,16 @@ export class Conversation {
         this.preview.innerText = this.#formatPreview(chatMessage);
     };
 
-    #formatName(contact) {
-        const name = contact.name;
+    #formatUsername(contact) {
+        const username = contact.username;
 
         if (contact.isUser) {
-            if (name.length <= 13) return name + ' (Você)';
-            return name.substring(0, 12) + '... (Você)';
+            if (username.length <= 13) return username + ' (Você)';
+            return username.substring(0, 12) + '... (Você)';
         }
 
-        if (name.length <= 30) return name;
-        return name.substring(0, 27) + '...';
+        if (username.length <= 30) return username;
+        return username.substring(0, 27) + '...';
     };
 
     #formatPreview(chatMessage) {

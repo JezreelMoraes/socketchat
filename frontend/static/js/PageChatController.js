@@ -26,16 +26,16 @@ class PageChatController {
     }
 
     async #retrieveUserOrRedirectToLogin() {
-        const name = sessionStorage.getItem('username');
+        const username = sessionStorage.getItem('username');
         const number = sessionStorage.getItem('number');
 
-        if (!name || !number) {
+        if (!username || !number) {
             window.location.href = '/';
             await this.#sleep(1000);
             return;
         };
 
-        this.#user = this.#createContact(new UserLogin({ name, number }), true);
+        this.#user = this.#createContact(new UserLogin({ username, number }), true);
     };
 
     #bindSidebarEvents() {

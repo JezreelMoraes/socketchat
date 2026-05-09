@@ -1,10 +1,10 @@
 export class UserLogin {
 
-    name;
+    username;
     number;
 
-    constructor({ name, number }) {
-        this.name = name;
+    constructor({ username, number }) {
+        this.username = username;
         this.number = number;
     }
 

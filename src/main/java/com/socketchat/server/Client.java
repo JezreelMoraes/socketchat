@@ -16,8 +16,8 @@ public record Client(
         return user.getId();
     }
 
-    public String name() {
-        return user.getName();
+    public String username() {
+        return user.getUsername();
     }
 
     public String number() {

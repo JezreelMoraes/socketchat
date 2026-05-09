@@ -76,7 +76,7 @@ public class UserService extends BaseService {
 
     public static User create(UserLoginEvent userLoginEvent) {
         return withNewTransaction(entityManager -> {
-            User user = new User(userLoginEvent.name(), new PhoneNumber(userLoginEvent.number()), null);
+            User user = new User(userLoginEvent.username(), new PhoneNumber(userLoginEvent.number()), null);
             entityManager.persist(user);
             return user;
         });

@@ -15,7 +15,7 @@ import lombok.Getter;
 public class User extends BaseEntity {
 
     @Column(nullable = false)
-    private String name;
+    private String username;
 
     @Embedded
     @AttributeOverride(

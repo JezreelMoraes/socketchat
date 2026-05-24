@@ -65,7 +65,7 @@ public class MessageService extends BaseService {
             client.user(),
             null,
             messageEvent.content(),
-            MessageType.MESSAGE
+            MessageType.SEND_MESSAGE
         );
     }
 
@@ -190,7 +190,7 @@ public class MessageService extends BaseService {
             message.getContent(),
             isMeSender ? MessageDirection.SENT : MessageDirection.RECEIVED,
             message.getDateCreated(),
-            message.getMessageTypeStatus() == MessageStatus.READ
+            message.getMessageTypeStatus() == MessageStatus.READ_MESSAGE
         );
     }
 

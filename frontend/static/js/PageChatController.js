@@ -51,7 +51,7 @@ class PageChatController {
     };
 
     #startWetSocket() {
-        webSocketController.subscribe(SocketEventType.MESSAGE, (messageEvent) => {
+        webSocketController.subscribe(SocketEventType.SEND_MESSAGE, (messageEvent) => {
             const contactNumber = messageEvent.fromNumber === this.#user.number
                 ? messageEvent.toNumber
                 : messageEvent.fromNumber
@@ -60,11 +60,11 @@ class PageChatController {
             this.#chatController.addChatMessage(contact, messageEvent);
         });
 
-        webSocketController.subscribe(SocketEventType.CLIENT_ON, (userLogin) => {
+        webSocketController.subscribe(SocketEventType.CONTACT_ON, (userLogin) => {
             this.#getOrCreateContact(userLogin).updateOnline(true);
         });
 
-        webSocketController.subscribe(SocketEventType.CLIENT_OFF, (userLogin) => {
+        webSocketController.subscribe(SocketEventType.CONTACT_OFF, (userLogin) => {
             this.#getOrCreateContact(userLogin).updateOnline(false);
         });
 

@@ -118,8 +118,8 @@ public class ChatServer extends WebSocketServer implements Loggable {
 
         switch (request.type()) {
             case LOGIN -> handle(request, UserLoginEvent.class, userService::doLogin);
-            case MESSAGE -> handle(request, MessageEvent.class, messageService::handleMessageEvent);
-            case FILE -> handle(request, FileEvent.class, this::sendFile);
+            case SEND_MESSAGE -> handle(request, MessageEvent.class, messageService::handleMessageEvent);
+            case UPLOAD_FILE -> handle(request, FileEvent.class, this::sendFile);
             default -> logInfo("Ignorando evento: " + request.type());
         }
     }

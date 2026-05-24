@@ -8,15 +8,19 @@ import com.socketchat.server.model.User;
 public class SocketEventBuilder {
 
     public static SocketEventResponse<MessageEvent> message(MessageEvent event) {
-        return new SocketEventResponse<>(SocketEventType.MESSAGE, event);
+        return new SocketEventResponse<>(SocketEventType.SEND_MESSAGE, event);
     }
 
     public static SocketEventResponse<UserLoginEvent> clientOn(User user) {
-        return new SocketEventResponse<>(SocketEventType.CLIENT_ON, UserLoginEvent.fromUser(user));
+        return new SocketEventResponse<>(SocketEventType.CONTACT_ON, new UserLoginEvent(user));
     }
 
     public static SocketEventResponse<UserLoginEvent> clientOff(User user) {
-        return new SocketEventResponse<>(SocketEventType.CLIENT_OFF, UserLoginEvent.fromUser(user));
+        return new SocketEventResponse<>(SocketEventType.CONTACT_OFF, new UserLoginEvent(user));
+    }
+
+    public static SocketEventResponse<UserLoginEvent> createContact(String name, String number) {
+        return new SocketEventResponse<>(SocketEventType.CONTACT_OFF, new UserLoginEvent(name, number));
     }
 
 }

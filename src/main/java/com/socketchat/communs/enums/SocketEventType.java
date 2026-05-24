@@ -1,10 +1,26 @@
 package com.socketchat.communs.enums;
 
 public enum SocketEventType {
-    CLIENT_ON,
-    CLIENT_OFF,
+    REGISTER,
     LOGIN,
-    READ,
-    MESSAGE,
-    FILE
+
+    CONTACT_ON,
+    CONTACT_OFF,
+
+    CREATE_CONTACT,
+    BLOCK_CONTACT,
+    DELETE_CONTACT,
+
+    CREATE_GROUP,
+    DELETE_GROUP,
+    ADD_CONTACT_GROUP,
+    REMOVE_CONTACT_GROUP,
+
+    READ_MESSAGE,
+    SEND_MESSAGE,
+    RECEIVE_MESSAGE,
+
+    UPLOAD_FILE,
+    RECEIVE_FILE,
+    DOWNLOAD_FILE,
 }

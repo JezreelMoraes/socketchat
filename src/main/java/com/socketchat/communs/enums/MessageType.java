@@ -1,5 +1,5 @@
 package com.socketchat.communs.enums;
 
 public enum MessageType {
-    MESSAGE, FILE
+    SEND_MESSAGE, UPLOAD_FILE
 }

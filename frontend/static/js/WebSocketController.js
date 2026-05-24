@@ -37,14 +37,14 @@ class WebSocketController {
 
     sendMessage(messageEvent) {
         this.#sendEvent({
-            type: SocketEventType.MESSAGE,
+            type: SocketEventType.SEND_MESSAGE,
             data: messageEvent
         });
     }
 
     sendFile(to, file) {
         this.#sendEvent({
-            type: SocketEventType.FILE,
+            type: SocketEventType.UPLOAD_FILE,
             data: { to, file }
         });
     }

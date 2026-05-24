@@ -1,0 +1,21 @@
+body {
+    height: 100vh;
+    display: flex;
+}
+
+.chat-container {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+
+    .main {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+
+        .empty-state {
+            width: 100%;
+            height: 100%;
+        }
+    }
+}

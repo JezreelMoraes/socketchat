@@ -1,0 +1,18 @@
+<aside class="sidebar">
+    <div class="sidebar__header">
+        <span class="sidebar__logo">SocketChat</span>
+        <input class="sidebar__search"
+               type="text"
+               placeholder="Buscar..."
+               [(ngModel)]="searchTerm" />
+    </div>
+
+    <ul class="conv-list">
+        <app-conversation-item
+            *ngFor="let contact of filteredContacts()"
+            [contact]="contact"
+            [active]="contact.number === activeContact?.number"
+            (click)="contactSelected.emit(contact)">
+        </app-conversation-item>
+    </ul>
+</aside>

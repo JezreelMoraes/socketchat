@@ -1,0 +1,18 @@
+<div class="chat-container">
+    <app-sidebar
+        [contacts]="contactList()"
+        [activeContact]="activeContact()"
+        (contactSelected)="openConversation($event)">
+    </app-sidebar>
+
+    <main class="main">
+        <div class="empty-state" *ngIf="!activeContact()">
+        </div>
+        <app-conversation
+            *ngIf="activeContact()"
+            [contact]="activeContact()!"
+            [user]="user"
+            (messageSent)="sendMessage($event)">
+        </app-conversation>
+    </main>
+</div>

@@ -1,1 +1,144 @@
-/* You can add global styles to this file, and also import other style files */
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700&family=Inter:wght@400;500&display=swap');
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    font-size: 62.5%; /* 1rem = 10px */
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    min-height: 100vh;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+img, picture, video, canvas, svg {
+    display: block;
+    max-width: 100%;
+}
+
+input, button, textarea, select {
+    font: inherit;
+}
+
+p, h1, h2, h3, h4, h5, h6 {
+    overflow-wrap: break-word;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-size: inherit;
+    font-weight: inherit;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+ul, ol {
+    list-style: none;
+}
+
+table {
+    border-collapse: collapse;
+    border-spacing: 0;
+}
+
+button {
+    cursor: pointer;
+    background: none;
+    border: none;
+}
+
+fieldset {
+    border: none;
+}
+
+blockquote, q {
+    quotes: none;
+}
+
+:focus-visible {
+    outline: 0.2rem solid currentColor;
+    outline-offset: 0.2rem;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+#root, #app {
+    isolation: isolate;
+}
+
+
+:root {
+    /* Background */
+    --bg: #0f1117;
+    --bg-surface: #151821;
+    --bg-input: #1c2030;
+
+    /* Border */
+    --border: #2a2f45;
+    --border-focus: #5b6cff;
+
+    /* Text */
+    --text-primary: #e6e9f2;
+    --text-muted: #9aa3b2;
+    --text-hint: #6b7280;
+
+    /* Accent */
+    --accent: #5b6cff;
+    --accent-light: #7c8cff;
+
+    /* Accent Secondary */
+    --secondary-accent: #20c210;
+    --secondary-accent-light: #7dff75;
+
+    /* Accent Secondary */
+    --danger-accent: #da321f;
+    --danger-accent-light: #ff5d4b;
+
+    /* Sent messages */
+    --sent-bg: #5b6cff;
+    --sent-text: #ffffff;
+
+    /* Received messages */
+    --received-bg: #1c2030;
+    --received-text: #e6e9f2;
+
+    /* Button */
+    --btn-bg: #5b6cff;
+    --btn-text: #ffffff;
+
+    /* Drop overlay */
+    --drop-bg: rgba(15, 17, 23, 0.9);
+
+    /* Typography (mantém) */
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'Inter', sans-serif;
+
+    /* Font sizes */
+    --text-xs: 1rem;
+    --text-sm: 1.1rem;
+    --text-base: 1.3rem;
+    --text-md: 1.4rem;
+    --text-lg: 1.5rem;
+    --text-xl: 3.6rem;
+}
+
+body {
+    background: var(--bg);
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    color: var(--text-primary);
+}

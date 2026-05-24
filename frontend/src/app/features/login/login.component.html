@@ -1,0 +1,23 @@
+<main class="login">
+    <span class="login__logo">SocketChat</span>
+    <h1 class="login__title">Bem-vindo</h1>
+    <p class="login__sub">Digite seu nome para entrar no chat</p>
+
+    <div class="login__form">
+        <input class="login__input"
+               type="text"
+               placeholder="Seu nome..."
+               maxlength="32"
+               [(ngModel)]="username"
+               (keydown.enter)="login()" />
+
+        <input class="login__input"
+               type="text"
+               placeholder="Seu número"
+               maxlength="11"
+               [(ngModel)]="number"
+               (keydown.enter)="login()" />
+
+        <button class="login__btn" (click)="login()">Entrar</button>
+    </div>
+</main>

@@ -1,0 +1,17 @@
+<li class="conv-item"
+    [class.active]="active"
+    [class.online]="contact.online"
+    [class.offline]="!contact.online">
+
+    <div class="conv-item__avatar">{{ contact.avatar }}</div>
+
+    <div class="conv-item__info">
+        <span class="conv-item__username">{{ contact.displayName }}</span>
+        <span class="conv-item__preview">{{ contact.lastMessagePreview }}</span>
+    </div>
+
+    <span class="conv-item__badge"
+          [hidden]="!contact.unread">
+    {{ contact.unread > 9 ? '9+' : contact.unread }}
+  </span>
+</li>

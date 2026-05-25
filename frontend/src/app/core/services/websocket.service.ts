@@ -8,11 +8,17 @@ export class WebsocketService {
 
     connect() {
         this.socket = new WebSocket(environment.wsUrl);
-        this.socket.onopen = () => this.emit('AFTER_CONNECT', null);
+
+        this.socket.onopen = () => {
+            console.log("ws connected");
+            this.emit('AFTER_CONNECT', null)
+        };
+
         this.socket.onmessage = (e) => {
             const event = JSON.parse(e.data);
             (this.listeners.get(event.type) || []).forEach(cb => cb(event.data));
         };
+
         this.socket.onclose = () => setTimeout(() => this.connect(), 1000);
     }
 

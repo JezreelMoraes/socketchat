@@ -56,8 +56,8 @@ export class ChatPageComponent implements OnInit {
             this.contactList.update(list => [...list]);
         });
 
-        this.ws.on('AFTER_CONNECT', () =>
-            this.ws.send(SocketEventType.LOGIN, this.user)
+        this.ws.on(SocketEventType.LOGIN, (u) =>
+            console.log("LOGIN", u)
         );
 
         this.ws.connect();

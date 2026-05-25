@@ -6,8 +6,7 @@
     </app-sidebar>
 
     <main class="main">
-        <div class="empty-state" *ngIf="!activeContact()">
-        </div>
+        <div class="empty-state" *ngIf="!activeContact()"></div>
         <app-conversation
             *ngIf="activeContact()"
             [contact]="activeContact()!"

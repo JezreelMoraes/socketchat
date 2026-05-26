@@ -1,0 +1,45 @@
+version: '3.9'
+
+services:
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: socketchat
+      POSTGRES_USER: socketchat
+      POSTGRES_PASSWORD: socketchat
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U socketchat" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api-server:
+    build: ./api-server
+    ports:
+      - "8080:8080"
+    environment:
+      DB_USERNAME: socketchat
+      DB_PASSWORD: socketchat
+      JWT_SECRET: ${JWT_SECRET}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/socketchat
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  websocket-server:
+    build: ./websocket-server
+    ports:
+      - "8081:8081"
+    environment:
+      API_SERVER_URL: http://api-server:8080
+      JWT_SECRET: ${JWT_SECRET}
+    depends_on:
+      - api-server
+
+volumes:
+  pgdata:

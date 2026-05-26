@@ -46,7 +46,7 @@ public class JwtHandshakeInterceptor implements HandshakeInterceptor {
         }
 
         try {
-            Claims claims = Jwts.parserBuilder()
+            Claims claims = Jwts.parser()
                 .setSigningKey(signingKey)
                 .build()
                 .parseClaimsJws(tokens.get(0))

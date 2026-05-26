@@ -1,0 +1,12 @@
+# Ambiente
+.env
+*.env.local
+
+# IDEs
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+.DS_Store
+Thumbs.db

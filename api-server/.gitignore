@@ -1,0 +1,16 @@
+# Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# Logs
+*.log
+logs/
+
+# Spring Boot
+spring-shell.log
+
+# Variáveis locais
+application-local.yml
+application-dev.yml

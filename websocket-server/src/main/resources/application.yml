@@ -2,11 +2,10 @@ server:
   port: 8081
 
 api-server:
-  base-url: ${API_SERVER_URL:http://localhost:8080}
+  base-url: ${API_SERVER_URL}
 
 jwt:
-  # Deve ser o mesmo secret configurado no api-server
-  secret: ${JWT_SECRET:minha-chave-secreta-minima-de-32-chars!!}
+  secret: ${JWT_SECRET}
 
 logging:
   level:

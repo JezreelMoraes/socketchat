@@ -1,15 +1,17 @@
 package com.socketchat.api.service;
 
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.socketchat.api.dto.AuthDto;
 import com.socketchat.api.dto.UserDto;
 import com.socketchat.api.model.User;
 import com.socketchat.api.repository.UserRepository;
 import com.socketchat.api.security.JwtService;
+
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -24,15 +26,15 @@ public class AuthService {
         if (userRepository.existsByUsername(request.username())) {
             throw new IllegalArgumentException("Username já está em uso");
         }
-        if (userRepository.existsByEmail(request.email())) {
+        if (userRepository.existsByNumber(request.number())) {
             throw new IllegalArgumentException("E-mail já está em uso");
         }
 
         User user = User.builder()
             .username(request.username())
-            .email(request.email())
+            .number(request.number())
             .passwordHash(passwordEncoder.encode(request.password()))
-            .displayName(request.displayName() != null ? request.displayName() : request.username())
+            .displayName(request.username())
             .build();
 
         userRepository.save(user);

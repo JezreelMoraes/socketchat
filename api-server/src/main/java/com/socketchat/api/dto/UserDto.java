@@ -1,13 +1,13 @@
 package com.socketchat.api.dto;
 
-import com.socketchat.api.model.User;
-
 import java.util.UUID;
+
+import com.socketchat.api.model.User;
 
 public record UserDto(
     UUID id,
     String username,
-    String email,
+    String number,
     String displayName,
     String avatarUrl
 ) {
@@ -15,7 +15,7 @@ public record UserDto(
         return new UserDto(
             user.getId(),
             user.getUsername(),
-            user.getEmail(),
+            user.getNumber(),
             user.getDisplayName(),
             user.getAvatarUrl()
         );

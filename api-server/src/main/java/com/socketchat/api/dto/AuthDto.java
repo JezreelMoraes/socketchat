@@ -1,16 +1,16 @@
 package com.socketchat.api.dto;
 
-import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public class AuthDto {
 
     public record RegisterRequest(
         @NotBlank @Size(min = 3, max = 50) String username,
-        @NotBlank @Email String email,
         @NotBlank @Size(min = 6) String password,
-        String displayName
+        @NotBlank @Pattern(regexp = "^\\+?[1-9]\\d{7,14}$", message = "Número de celular inválido")
+        String number
     ) {}
 
     public record LoginRequest(

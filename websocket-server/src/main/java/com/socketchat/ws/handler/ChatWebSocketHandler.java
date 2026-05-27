@@ -1,29 +1,36 @@
 package com.socketchat.ws.handler;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.socketchat.ws.client.ApiClient;
-import com.socketchat.ws.model.*;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
-import org.springframework.web.socket.*;
-import org.springframework.web.socket.handler.TextWebSocketHandler;
-
 import java.io.IOException;
 import java.util.UUID;
 
+import org.springframework.stereotype.Component;
+import org.springframework.web.socket.CloseStatus;
+import org.springframework.web.socket.TextMessage;
+import org.springframework.web.socket.WebSocketSession;
+import org.springframework.web.socket.handler.TextWebSocketHandler;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.socketchat.ws.client.ApiClient;
+import com.socketchat.ws.model.IncomingMessage;
+import com.socketchat.ws.model.MessageSaveRequest;
+import com.socketchat.ws.model.MessageSaveResponse;
+import com.socketchat.ws.model.OutgoingMessage;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
 /**
  * Handler principal do WebSocket.
- *
+ * <p>
  * Responsabilidades:
- *  - Gerenciar sessões conectadas (via SessionRegistry)
- *  - Distribuir mensagens em tempo real para os membros da conversa
- *  - Delegar persistência e validações ao api-server via ApiClient
- *
+ * - Gerenciar sessões conectadas (via SessionRegistry)
+ * - Distribuir mensagens em tempo real para os membros da conversa
+ * - Delegar persistência e validações ao api-server via ApiClient
+ * <p>
  * O que NÃO faz:
- *  - Acesso a banco de dados
- *  - Lógica de autenticação (JWT validado no handshake)
- *  - Regras de negócio sobre usuários/conversas
+ * - Acesso a banco de dados
+ * - Lógica de autenticação (JWT validado no handshake)
+ * - Regras de negócio sobre usuários/conversas
  */
 @Slf4j
 @Component

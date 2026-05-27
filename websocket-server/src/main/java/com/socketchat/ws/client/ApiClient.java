@@ -1,15 +1,17 @@
 package com.socketchat.ws.client;
 
-import com.socketchat.ws.model.MessageSaveRequest;
-import com.socketchat.ws.model.MessageSaveResponse;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import java.util.UUID;
+
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
-import org.springframework.http.*;
 
-import java.util.UUID;
+import com.socketchat.ws.model.MessageSaveRequest;
+import com.socketchat.ws.model.MessageSaveResponse;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Toda comunicação com o banco passa por aqui, via HTTP para o api-server.

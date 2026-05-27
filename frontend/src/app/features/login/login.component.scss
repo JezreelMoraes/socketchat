@@ -71,3 +71,16 @@ body {
 
     &:hover { background: #ddd; }
 }
+
+.login__register {
+    text-align: center;
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+}
+
+.login__register-link {
+    color: var(--accent-light);
+    font-weight: 500;
+
+    &:hover { text-decoration: underline; }
+}

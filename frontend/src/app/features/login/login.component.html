@@ -6,17 +6,22 @@
     <div class="login__form">
         <input class="login__input"
                type="text"
-               placeholder="Seu nome..."
-               maxlength="32"
+               placeholder="Nome de usuário"
+               maxlength="50"
                [(ngModel)]="userLogin.username"
                (keydown.enter)="login()" />
 
         <input class="login__input"
                type="text"
-               placeholder="sua senha"
+               placeholder="Senha"
                [(ngModel)]="userLogin.password"
                (keydown.enter)="login()" />
 
         <button class="login__btn" (click)="login()">Entrar</button>
+
+        <p class="login__register">
+            Não tem uma conta?
+            <a class="login__register-link" routerLink="/register">Cadastre-se</a>
+        </p>
     </div>
 </main>

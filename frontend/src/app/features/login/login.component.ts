@@ -1,13 +1,14 @@
 import { Component } from '@angular/core';
 import { AuthService } from '../../core/services/auth.service';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { UserLogin } from '../../core/models/user-login'; // ← FormsModule, não NgModel
 
 @Component({
     selector: 'app-login',
     imports: [
-        FormsModule
+        FormsModule,
+        RouterLink
     ],
     templateUrl: './login.component.html',
     styleUrl: './login.component.scss',

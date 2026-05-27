@@ -23,6 +23,17 @@ export class AuthService {
         this.restoreUser();
     }
 
+    register(userRegister: UserRegister) {
+        return this.http.post<{ token: string; user: UserLogin }>(
+            `${environment.authApiUrl}/auth/register`, userRegister
+        ).pipe(
+            tap(res => {
+                this.saveToken(res.token);
+                this.saveUser(res.user);
+            })
+        );
+    }
+
     // --- Login ---
 
     login(userLogin: UserLogin) {

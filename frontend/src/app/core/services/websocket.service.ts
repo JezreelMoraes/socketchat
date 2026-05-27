@@ -1,13 +1,16 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { environment } from '../../../enviroments/enviroment';
+import { AuthService } from './auth.service';
 
 @Injectable({ providedIn: 'root' })
 export class WebsocketService {
     private socket!: WebSocket;
     private listeners = new Map<string, ((data: any) => void)[]>();
 
+    constructor(private auth: AuthService) {}
+
     connect() {
-        this.socket = new WebSocket(environment.wsUrl);
+        this.socket = new WebSocket(environment.wsUrl + '?token=' + this.auth.getToken());
 
         this.socket.onopen = () => {
             console.log("ws connected");

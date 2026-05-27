@@ -1,0 +1,34 @@
+<main class="register">
+    <span class="register__logo">SocketChat</span>
+    <h1 class="register__title">Criar conta</h1>
+    <p class="register__sub">Preencha os dados para se cadastrar</p>
+
+    <div class="register__form">
+        <input class="register__input"
+               type="text"
+               placeholder="Nome de usuário"
+               maxlength="50"
+               [(ngModel)]="userRegister.username"
+               (keydown.enter)="register()" />
+
+        <input class="register__input"
+               type="tel"
+               placeholder="Número de celular"
+               maxlength="15"
+               [(ngModel)]="userRegister.number"
+               (keydown.enter)="register()" />
+
+        <input class="register__input"
+               type="password"
+               placeholder="Senha"
+               [(ngModel)]="userRegister.password"
+               (keydown.enter)="register()" />
+
+        <button class="register__btn" (click)="register()">Cadastrar</button>
+
+        <p class="register__login">
+            Já tem uma conta?
+            <a class="register__login-link" routerLink="/login">Entrar</a>
+        </p>
+    </div>
+</main>

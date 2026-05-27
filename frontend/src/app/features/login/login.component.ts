@@ -1,7 +1,8 @@
 import { Component } from '@angular/core';
 import { AuthService } from '../../core/services/auth.service';
 import { Router } from '@angular/router';
-import { FormsModule } from '@angular/forms'; // ← FormsModule, não NgModel
+import { FormsModule } from '@angular/forms';
+import { UserLogin } from '../../core/models/user-login'; // ← FormsModule, não NgModel
 
 @Component({
     selector: 'app-login',
@@ -13,18 +14,23 @@ import { FormsModule } from '@angular/forms'; // ← FormsModule, não NgModel
     standalone: true
 })
 export class LoginComponent {
-    username = '';
-    number = '';
 
-    constructor(private auth: AuthService, private router: Router) {}
+    userLogin: UserLogin = { username: '', password: '', number: '' };
+
+    constructor(
+        private auth: AuthService,
+        private router: Router
+    ) { }
 
     login() {
-        if (!this.username.trim() || !this.isValidPhone(this.number)) return;
-        this.auth.saveUser({ username: this.username, number: this.number });
-        this.router.navigate(['/chat']);
-    }
+        if (!this.userLogin.username.trim() || !this.userLogin.password.trim()) {
+            console.log("Preencha as credenciais");
+            return
+        }
 
-    private isValidPhone(v: string) {
-        return /^\d{11}$/.test(v.replace(/\D/g, ''));
+        this.auth.login(this.userLogin).subscribe({
+            next: () => this.router.navigate(['/chat']),
+            error: err => console.error('Login falhou', err)
+        });
     }
 }

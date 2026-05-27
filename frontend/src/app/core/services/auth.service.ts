@@ -25,10 +25,9 @@ export class AuthService {
 
     // --- Login ---
 
-    login(username: string, number: string) {
+    login(userLogin: UserLogin) {
         return this.http.post<{ token: string; user: UserLogin }>(
-            `${environment.authApiUrl}/auth/login`,
-            { username, number }
+            `${environment.authApiUrl}/auth/login`, userLogin
         ).pipe(
             tap(res => {
                 this.saveToken(res.token);
@@ -45,17 +44,8 @@ export class AuthService {
     }
 
     currentUser(): Contact {
-        return new Contact({
-            id: 'banana',
-            number: 'banana',
-            username: 'banana',
-            unread: 10,
-            isUser: true,
-            history: [],
-        });
-
-        // if (!this._currentUser) throw new Error('Usuário não autenticado');
-        // return this._currentUser;
+        if (!this._currentUser) throw new Error('Usuário não autenticado');
+        return this._currentUser;
     }
 
     getToken(): string | null {

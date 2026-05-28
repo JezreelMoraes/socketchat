@@ -9,7 +9,7 @@ export class ChatMessage {
 
     constructor(event: ChatMessageEvent) {
         this.type = event.direction === MessageDirection.RECEIVED ? 'received' : 'sent';
-        this.from = event.fromNumber;
+        this.from = event.fromPhoneNumber;
         this.content = event.content;
         this.date = event.date ?? new Date().toISOString().slice(0, 19);
     }

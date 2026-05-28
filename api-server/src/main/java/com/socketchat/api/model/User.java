@@ -22,7 +22,7 @@ public class User extends BaseEntity {
     private String username;
 
     @Column(nullable = false, unique = true, length = 15)
-    private String number;
+    private String phoneNumber;
 
     @Column(nullable = false)
     private String passwordHash;

@@ -16,7 +16,7 @@ import { UserLogin } from '../../core/models/user-login'; // ‚Üê FormsModule, n√
 })
 export class LoginComponent {
 
-    userLogin: UserLogin = { username: '', password: '', number: '' };
+    userLogin: UserLogin = { username: '', password: '', phoneNumber: '' };
 
     constructor(
         private auth: AuthService,

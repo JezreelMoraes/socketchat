@@ -26,13 +26,13 @@ public class AuthService {
         if (userRepository.existsByUsername(request.username())) {
             throw new IllegalArgumentException("Username já está em uso");
         }
-        if (userRepository.existsByNumber(request.number())) {
+        if (userRepository.existsByPhoneNumber(request.phoneNumber())) {
             throw new IllegalArgumentException("E-mail já está em uso");
         }
 
         User user = User.builder()
             .username(request.username())
-            .number(request.number())
+            .phoneNumber(request.phoneNumber())
             .passwordHash(passwordEncoder.encode(request.password()))
             .build();
 

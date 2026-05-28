@@ -28,8 +28,8 @@ export class ConversationComponent {
         this.messageText = '';
 
         const event: ChatMessageEvent = {
-            fromNumber: this.user.number,
-            toNumber: this.contact.number,
+            fromPhoneNumber: this.user.phoneNumber,
+            toPhoneNumber: this.contact.phoneNumber,
             content: text,
             direction: MessageDirection.SENT,
             date: new Date().toISOString().slice(0, 19),

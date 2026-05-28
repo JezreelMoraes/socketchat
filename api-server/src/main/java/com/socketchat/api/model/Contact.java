@@ -25,7 +25,7 @@ public class Contact extends BaseEntity {
     private String name;
 
     @Column(nullable = false, length = 15)
-    private String number;
+    private String phoneNumber;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "owner_id", nullable = false)

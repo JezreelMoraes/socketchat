@@ -11,7 +11,7 @@
         <app-conversation-item
             *ngFor="let contact of filteredContacts()"
             [contact]="contact"
-            [active]="contact.number === activeContact?.number"
+            [active]="contact.phoneNumber === activeContact?.phoneNumber"
             (click)="contactSelected.emit(contact)">
         </app-conversation-item>
     </ul>

@@ -2,7 +2,7 @@ import { ChatMessage } from './chat-message';
 
 export class Contact {
     id?: string;
-    number: string;
+    phoneNumber: string;
     username: string;
     avatar: string;
     online = true;
@@ -13,9 +13,9 @@ export class Contact {
     displayName?: string;
     lastMessagePreview?: string;
 
-    constructor(data: { id?: string; number: string; username: string; isUser?: boolean; history?: ChatMessage[]; unread?: number }) {
+    constructor(data: { id?: string; phoneNumber: string; username: string; isUser?: boolean; history?: ChatMessage[]; unread?: number }) {
         this.id = data.id;
-        this.number = data.number;
+        this.phoneNumber = data.phoneNumber;
         this.username = data.username;
         this.avatar = this.buildAvatar(data.username);
         this.isUser = data.isUser ?? false;

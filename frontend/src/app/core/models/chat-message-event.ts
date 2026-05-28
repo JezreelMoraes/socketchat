@@ -1,8 +1,8 @@
 import { MessageDirection } from '../enums/mesage-direction.enum';
 
 export interface ChatMessageEvent {
-    fromNumber: string;
-    toNumber: string;
+    fromPhoneNumber: string;
+    toPhoneNumber: string;
     content: string;
     date: string;
     read: boolean;

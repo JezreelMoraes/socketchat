@@ -37,22 +37,22 @@ export class ChatPageComponent implements OnInit {
         this.user = this.auth.currentUser();
 
         this.ws.on<ChatMessageEvent>(SocketEventType.SEND_MESSAGE, (msg) => {
-            const number = msg.fromNumber === this.user.number
-                ? msg.toNumber
-                : msg.fromNumber;
+            const phoneNumber = msg.fromPhoneNumber === this.user.phoneNumber
+                ? msg.toPhoneNumber
+                : msg.fromPhoneNumber;
 
-            const contact = this.getOrCreate(number);
+            const contact = this.getOrCreate(phoneNumber);
             contact.addMessage(new ChatMessage(msg));
             this.contactList.update(list => [...list]); // força rerender das mensagens
         });
 
         this.ws.on<UserLogin>(SocketEventType.CONTACT_ON, (u) => {
-            this.getOrCreate(u.number).online = true;
+            this.getOrCreate(u.phoneNumber).online = true;
             this.contactList.update(list => [...list]);
         });
 
         this.ws.on<UserLogin>(SocketEventType.CONTACT_OFF, (u) => {
-            this.getOrCreate(u.number).online = false;
+            this.getOrCreate(u.phoneNumber).online = false;
             this.contactList.update(list => [...list]);
         });
 
@@ -79,13 +79,13 @@ export class ChatPageComponent implements OnInit {
         this.contactList.update(list => [...list]);
     }
 
-    private getOrCreate(number: string): Contact {
-        if (this.contacts.has(number)) {
-            return this.contacts.get(number)!;
+    private getOrCreate(phoneNumber: string): Contact {
+        if (this.contacts.has(phoneNumber)) {
+            return this.contacts.get(phoneNumber)!;
         }
 
-        const contact = new Contact({ number, username: number });
-        this.contacts.set(number, contact);
+        const contact = new Contact({ phoneNumber, username: phoneNumber });
+        this.contacts.set(phoneNumber, contact);
         this.contactList.update(list => [...list, contact]);
         return contact;
     }

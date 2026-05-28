@@ -18,7 +18,7 @@ export class RegisterComponent {
     userRegister: UserRegister = {
         username: '',
         password: '',
-        number: '',
+        phoneNumber: '',
     };
 
     constructor(
@@ -32,7 +32,7 @@ export class RegisterComponent {
             return;
         }
 
-        if (!this.userRegister.number.trim()) {
+        if (!this.userRegister.phoneNumber.trim()) {
             console.log('Preencha o número de celular');
             return;
         }

@@ -18,14 +18,14 @@ export class AddContactModalComponent {
     @Output() saved = new EventEmitter<NewContact>();
 
     name = '';
-    number = '';
+    phoneNumber = '';
 
     save() {
-        if (!this.name.trim() || !this.number.trim()) return;
+        if (!this.name.trim() || !this.phoneNumber.trim()) return;
 
-        this.saved.emit({ name: this.name.trim(), phoneNumber: this.number.trim() });
+        this.saved.emit({ name: this.name.trim(), phoneNumber: this.phoneNumber.trim() });
         this.name = '';
-        this.number = '';
+        this.phoneNumber = '';
     }
 
     onBackdropClick(e: MouseEvent) {

@@ -1,22 +1,22 @@
-import { Inject, PLATFORM_ID, Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { Router } from '@angular/router';
 import { tap } from 'rxjs/operators';
 import { UserLogin } from '../models/user-login';
 import { Contact } from '../models/contact';
-import { environment } from '../../../enviroments/enviroment';
 import { isPlatformBrowser } from '@angular/common';
+import { RequestService } from './request.service';
+import { AuthorizedUser } from '../models/authorized-user';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
 
     private readonly TOKEN_KEY = 'auth_token';
-    private readonly USER_KEY  = 'auth_user';
+    private readonly USER_KEY = 'auth_user';
 
     private _currentUser: Contact | null = null;
 
     constructor(
-        private http: HttpClient,
+        private request: RequestService,
         private router: Router,
         @Inject(PLATFORM_ID) private platformId: Object
     ) {
@@ -24,9 +24,7 @@ export class AuthService {
     }
 
     register(userRegister: UserRegister) {
-        return this.http.post<{ token: string; user: UserLogin }>(
-            `${environment.authApiUrl}/auth/register`, userRegister
-        ).pipe(
+        return this.request.post<AuthorizedUser>('/auth/register', userRegister).pipe(
             tap(res => {
                 this.saveToken(res.token);
                 this.saveUser(res.user);
@@ -37,9 +35,7 @@ export class AuthService {
     // --- Login ---
 
     login(userLogin: UserLogin) {
-        return this.http.post<{ token: string; user: UserLogin }>(
-            `${environment.authApiUrl}/auth/login`, userLogin
-        ).pipe(
+        return this.request.post<AuthorizedUser>('/auth/login', userLogin).pipe(
             tap(res => {
                 this.saveToken(res.token);
                 this.saveUser(res.user);

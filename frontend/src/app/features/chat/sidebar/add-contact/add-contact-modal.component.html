@@ -10,14 +10,14 @@
                    type="text"
                    placeholder="Nome"
                    maxlength="100"
-                   [(ngModel)]="name"
+                   [(ngModel)]="contactData.name"
                    (keydown.enter)="save()" />
 
             <input class="modal__input"
                    type="tel"
                    placeholder="Número de telefone"
                    maxlength="15"
-                   [(ngModel)]="phoneNumber"
+                   [(ngModel)]="contactData.phoneNumber"
                    (keydown.enter)="save()" />
         </div>
 

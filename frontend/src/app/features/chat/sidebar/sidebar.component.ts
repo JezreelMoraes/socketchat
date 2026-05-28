@@ -3,7 +3,8 @@ import { Contact } from '../../../core/models/contact';
 import { ConversationItemComponent } from './conversation-item/conversation-item.component';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { AddContactModalComponent, NewContact } from './add-contact/add-contact-modal.component'
+import { AddContactModalComponent } from './add-contact/add-contact-modal.component'
+import { ContactData } from '../../../core/models/contact-data';
 
 @Component({
     selector: 'app-sidebar',
@@ -21,7 +22,7 @@ export class SidebarComponent {
     @Input() contacts: Contact[] = [];
     @Input() activeContact: Contact | null = null;
     @Output() contactSelected = new EventEmitter<Contact>();
-    @Output() addContact = new EventEmitter<NewContact>();
+    @Output() addContact = new EventEmitter<ContactData>();
 
     searchTerm = '';
     showModal = false;
@@ -34,8 +35,8 @@ export class SidebarComponent {
         );
     }
 
-    onContactSaved(contact: NewContact) {
+    onContactSaved(contact: ContactData) {
         this.showModal = false;
-        this.addContact.emit(contact); // sobe pro chat-page fazer a request
+        this.addContact.emit(contact);
     }
 }

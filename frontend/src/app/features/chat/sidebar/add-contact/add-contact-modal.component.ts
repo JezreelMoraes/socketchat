@@ -1,10 +1,7 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-
-export interface NewContact {
-    name: string;
-    phoneNumber: string;
-}
+import { ContactData } from '../../../../core/models/contact-data';
+import { ContactService } from '../../../../core/services/contact.service';
 
 @Component({
     selector: 'app-add-contact-modal',
@@ -15,17 +12,25 @@ export interface NewContact {
 })
 export class AddContactModalComponent {
     @Output() close = new EventEmitter<void>();
-    @Output() saved = new EventEmitter<NewContact>();
+    @Output() saved = new EventEmitter<ContactData>();
 
-    name = '';
-    phoneNumber = '';
+    contactData: ContactData = { name: '', phoneNumber: '' }
+
+    constructor(private contactService: ContactService) {}
 
     save() {
-        if (!this.name.trim() || !this.phoneNumber.trim()) return;
+        if (!this.contactData.name.trim() || !this.contactData.phoneNumber.trim()) {
+            console.log("Informe os dados do contato");
+            return
+        };
 
-        this.saved.emit({ name: this.name.trim(), phoneNumber: this.phoneNumber.trim() });
-        this.name = '';
-        this.phoneNumber = '';
+        this.contactService.create(this.contactData).subscribe({
+            next: () => {
+                this.saved.emit(this.contactData);
+                this.contactData = { name: '', phoneNumber: '' };
+            },
+            error: err => console.error('Cadastro de contato falhou', err)
+        });
     }
 
     onBackdropClick(e: MouseEvent) {

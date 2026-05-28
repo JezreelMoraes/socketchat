@@ -1,0 +1,97 @@
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+}
+
+.modal {
+    background: var(--bg-surface);
+    border: 0.05rem solid var(--border);
+    border-radius: 1.2rem;
+    width: 100%;
+    max-width: 36rem;
+    padding: 2.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.modal__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.modal__title {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.modal__close {
+    color: var(--text-muted);
+    font-size: var(--text-lg);
+    line-height: 1;
+    transition: color 0.15s;
+
+    &:hover { color: var(--text-primary); }
+}
+
+.modal__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+}
+
+.modal__input {
+    background: var(--bg-input);
+    border: 0.05rem solid var(--border);
+    border-radius: 0.8rem;
+    padding: 1.2rem 1.6rem;
+    font-size: var(--text-lg);
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 0.15s;
+
+    &::placeholder { color: var(--text-hint); }
+    &:focus { border-color: var(--border-focus); }
+}
+
+.modal__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+}
+
+.modal__btn {
+    border-radius: 0.8rem;
+    padding: 0.9rem 2rem;
+    font-size: var(--text-md);
+    font-weight: 500;
+    font-family: var(--font-display);
+    letter-spacing: 0.05em;
+    transition: background 0.15s, color 0.15s;
+
+    &--cancel {
+        background: transparent;
+        color: var(--text-muted);
+        border: 0.05rem solid var(--border);
+
+        &:hover {
+            color: var(--text-primary);
+            border-color: var(--text-muted);
+        }
+    }
+
+    &--save {
+        background: var(--btn-bg);
+        color: var(--btn-text);
+
+        &:hover { background: var(--accent-light); }
+    }
+}

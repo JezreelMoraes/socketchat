@@ -1,0 +1,29 @@
+<div class="modal-backdrop" (click)="onBackdropClick($event)">
+    <div class="modal" role="dialog">
+        <div class="modal__header">
+            <span class="modal__title">Adicionar contato</span>
+            <button class="modal__close" (click)="close.emit()">✕</button>
+        </div>
+
+        <div class="modal__body">
+            <input class="modal__input"
+                   type="text"
+                   placeholder="Nome"
+                   maxlength="100"
+                   [(ngModel)]="name"
+                   (keydown.enter)="save()" />
+
+            <input class="modal__input"
+                   type="tel"
+                   placeholder="Número de telefone"
+                   maxlength="15"
+                   [(ngModel)]="number"
+                   (keydown.enter)="save()" />
+        </div>
+
+        <div class="modal__footer">
+            <button class="modal__btn modal__btn--cancel" (click)="close.emit()">Cancelar</button>
+            <button class="modal__btn modal__btn--save" (click)="save()">Salvar</button>
+        </div>
+    </div>
+</div>

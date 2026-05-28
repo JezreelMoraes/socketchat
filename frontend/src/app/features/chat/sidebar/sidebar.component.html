@@ -15,4 +15,12 @@
             (click)="contactSelected.emit(contact)">
         </app-conversation-item>
     </ul>
+
+    <button class="sidebar__add-btn" (click)="showModal = true" title="Adicionar contato">+</button>
 </aside>
+
+<app-add-contact-modal
+    *ngIf="showModal"
+    (close)="showModal = false"
+    (saved)="onContactSaved($event)">
+</app-add-contact-modal>

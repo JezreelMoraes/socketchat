@@ -27,9 +27,6 @@ public class User extends BaseEntity {
     @Column(nullable = false)
     private String passwordHash;
 
-    @Column(length = 100)
-    private String displayName;
-
     @Column(length = 500)
     private String avatarUrl;
 }

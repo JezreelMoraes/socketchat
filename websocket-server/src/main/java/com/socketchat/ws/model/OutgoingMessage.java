@@ -4,7 +4,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 public record OutgoingMessage(
-    String event,        // "MESSAGE", "USER_JOINED", "USER_LEFT"
+    String event,
     UUID conversationId,
     UUID messageId,
     UUID senderId,

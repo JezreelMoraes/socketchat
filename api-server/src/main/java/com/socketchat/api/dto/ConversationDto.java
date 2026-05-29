@@ -31,7 +31,6 @@ public class ConversationDto {
         @NotEmpty List<UUID> participantIds
     ) {}
 
-    // Para iniciar conversa privada
     public record CreatePrivateRequest(
         UUID targetUserId
     ) {}

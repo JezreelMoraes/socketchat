@@ -17,11 +17,6 @@ import java.security.Key;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Intercepta o handshake WebSocket para validar o JWT.
- * O token é passado como query param: ws://host/ws/chat?token=...
- * (Headers não funcionam bem em WebSocket no browser)
- */
 @Slf4j
 @Component
 public class JwtHandshakeInterceptor implements HandshakeInterceptor {

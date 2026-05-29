@@ -50,7 +50,6 @@ public class ConversationController {
         return ResponseEntity.ok(conversationService.createGroup(creatorId, request));
     }
 
-    // Usado internamente pelo websocket-server para validar acesso
     @GetMapping("/{conversationId}/is-participant/{userId}")
     public ResponseEntity<Boolean> isParticipant(
         @PathVariable UUID conversationId,

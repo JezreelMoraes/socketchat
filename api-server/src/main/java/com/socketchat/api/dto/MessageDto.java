@@ -27,7 +27,6 @@ public class MessageDto {
         }
     }
 
-    // Usado pelo websocket-server para persistir mensagens via HTTP
     public record SaveRequest(
         @NotNull UUID conversationId,
         @NotNull UUID senderId,

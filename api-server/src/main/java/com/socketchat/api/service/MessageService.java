@@ -23,10 +23,6 @@ public class MessageService {
     private final ConversationRepository conversationRepository;
     private final UserRepository userRepository;
 
-    /**
-     * Persiste uma mensagem. Chamado pelo websocket-server via HTTP
-     * após receber e repassar a mensagem em tempo real.
-     */
     @Transactional
     public MessageDto.Response save(MessageDto.SaveRequest request) {
         Conversation conversation = conversationRepository.findById(request.conversationId())

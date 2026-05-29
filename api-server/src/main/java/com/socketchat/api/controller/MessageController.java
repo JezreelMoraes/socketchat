@@ -25,10 +25,6 @@ public class MessageController {
 
     private final MessageService messageService;
 
-    /**
-     * Endpoint chamado exclusivamente pelo websocket-server.
-     * Persiste a mensagem após ela ter sido entregue em tempo real.
-     */
     @PostMapping
     public ResponseEntity<MessageDto.Response> save(@Valid @RequestBody MessageDto.SaveRequest request) {
         return ResponseEntity.ok(messageService.save(request));

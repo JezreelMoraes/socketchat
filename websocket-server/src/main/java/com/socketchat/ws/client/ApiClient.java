@@ -13,10 +13,6 @@ import com.socketchat.ws.model.MessageSaveResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-/**
- * Toda comunicação com o banco passa por aqui, via HTTP para o api-server.
- * O websocket-server não tem acesso direto a nenhuma fonte de dados.
- */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -27,9 +23,6 @@ public class ApiClient {
     @Value("${api-server.base-url}")
     private String apiBaseUrl;
 
-    /**
-     * Persiste a mensagem no banco via api-server.
-     */
     public MessageSaveResponse saveMessage(MessageSaveRequest request) {
         try {
             ResponseEntity<MessageSaveResponse> response = restTemplate.postForEntity(
@@ -40,14 +33,10 @@ public class ApiClient {
             return response.getBody();
         } catch (Exception e) {
             log.error("Erro ao persistir mensagem no api-server: {}", e.getMessage());
-            // Falha na persistência não bloqueia a entrega em tempo real
             return null;
         }
     }
 
-    /**
-     * Valida se o usuário é participante da conversa.
-     */
     public boolean isParticipant(UUID conversationId, UUID userId) {
         try {
             ResponseEntity<Boolean> response = restTemplate.getForEntity(

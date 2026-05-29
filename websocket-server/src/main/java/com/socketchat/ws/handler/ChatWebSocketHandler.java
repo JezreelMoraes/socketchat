@@ -19,19 +19,6 @@ import com.socketchat.ws.model.OutgoingMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-/**
- * Handler principal do WebSocket.
- * <p>
- * Responsabilidades:
- * - Gerenciar sessões conectadas (via SessionRegistry)
- * - Distribuir mensagens em tempo real para os membros da conversa
- * - Delegar persistência e validações ao api-server via ApiClient
- * <p>
- * O que NÃO faz:
- * - Acesso a banco de dados
- * - Lógica de autenticação (JWT validado no handshake)
- * - Regras de negócio sobre usuários/conversas
- */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -59,13 +46,11 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 
         IncomingMessage incoming = objectMapper.readValue(message.getPayload(), IncomingMessage.class);
 
-        // 1. Valida se o remetente pode enviar para essa conversa
         if (!apiClient.isParticipant(incoming.conversationId(), senderId)) {
             sendError(session, "Você não é participante dessa conversa");
             return;
         }
 
-        // 2. Persiste a mensagem no api-server (async idealmente, mas aqui síncrono por simplicidade)
         MessageSaveRequest saveRequest = new MessageSaveRequest(
             incoming.conversationId(),
             senderId,
@@ -77,7 +62,6 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
             return;
         }
 
-        // 3. Distribui em tempo real para todos na conversa
         OutgoingMessage outgoing = OutgoingMessage.message(saved);
         broadcast(incoming.conversationId(), outgoing);
     }
@@ -94,10 +78,6 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
         log.error("Erro de transporte na sessão {}: {}", session.getId(), exception.getMessage());
         sessionRegistry.unregister(session.getId());
     }
-
-    // -------------------------------------------------------------------------
-    // Helpers
-    // -------------------------------------------------------------------------
 
     private void broadcast(UUID conversationId, OutgoingMessage message) {
         String payload;
@@ -128,7 +108,6 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
     }
 
     private UUID extractUserId(WebSocketSession session) {
-        // userId injetado no handshake pelo JwtHandshakeInterceptor
         Object userId = session.getAttributes().get("userId");
         if (userId instanceof UUID) return (UUID) userId;
         if (userId instanceof String) return UUID.fromString((String) userId);

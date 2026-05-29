@@ -9,20 +9,11 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.WebSocketSession;
 
-/**
- * Mantém em memória o mapa de usuários conectados e em quais conversas estão.
- * Nenhum dado aqui é persistido — é estado efêmero de conexão.
- */
 @Component
 public class SessionRegistry {
 
-    // userId -> WebSocketSession
     private final Map<UUID, WebSocketSession> userSessions = new ConcurrentHashMap<>();
-
-    // conversationId -> Set<userId>
     private final Map<UUID, Set<UUID>> conversationMembers = new ConcurrentHashMap<>();
-
-    // sessionId -> userId (para lookup reverso no disconnect)
     private final Map<String, UUID> sessionToUser = new ConcurrentHashMap<>();
 
     public void register(UUID userId, WebSocketSession session) {

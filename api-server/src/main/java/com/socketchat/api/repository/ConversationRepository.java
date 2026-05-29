@@ -19,7 +19,6 @@ public interface ConversationRepository extends JpaRepository<Conversation, UUID
     """)
     List<Conversation> findAllByParticipantId(@Param("userId") UUID userId);
 
-    // Busca conversa privada (não-grupo) entre dois usuários
     @Query("""
         SELECT c FROM Conversation c
         JOIN c.participants p1
